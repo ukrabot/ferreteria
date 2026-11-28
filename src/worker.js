@@ -674,6 +674,10 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Bomba Recirculadora',
     filename: 'Pack-Bomba-Recirculadora-Ferreteria-Ukra.zip',
   },
+  'pack-campana-extractora-caudal-ducto-altura-excel': {
+    name: 'Pack Campana Extractora',
+    filename: 'Pack-Campana-Extractora-Ferreteria-Ukra.zip',
+  },
 };
 const FILE_CHUNK = 90 * 1024; // keeps each statement under D1's 100 KB limit
 const MAX_FILE = 20 * 1024 * 1024;
@@ -3614,6 +3618,15 @@ const SEED_PRODUCTS = [
     category: 'Gasfitería',
     status: 'available',
     sku: 'PACK-BOMBA-RECIRCULADORA',
+  },
+  {
+    slug: 'pack-campana-extractora-caudal-ducto-altura-excel',
+    name: 'Pack Campana Extractora: Planilla Excel de Caudal, Ducto, Altura y Ancho, Comparador de Campanas y Mantención de Filtros + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-campana-extractora-caudal-ducto-altura-excel.webp',
+    category: 'Gasfitería',
+    status: 'available',
+    sku: 'PACK-CAMPANA-EXTRACTORA',
   },
   {
     slug: 'llave-de-paso-1-2-so-bronce-stretto',
