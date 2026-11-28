@@ -682,6 +682,10 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Afilar Brocas',
     filename: 'Pack-Afilar-Brocas-Ferreteria-Ukra.zip',
   },
+  'pack-hervidor-electrico-material-tiempo-sarro-excel': {
+    name: 'Pack Hervidor Eléctrico',
+    filename: 'Pack-Hervidor-Electrico-Ferreteria-Ukra.zip',
+  },
 };
 const FILE_CHUNK = 90 * 1024; // keeps each statement under D1's 100 KB limit
 const MAX_FILE = 20 * 1024 * 1024;
@@ -3640,6 +3644,15 @@ const SEED_PRODUCTS = [
     category: 'Herramientas',
     status: 'available',
     sku: 'PACK-AFILAR-BROCAS',
+  },
+  {
+    slug: 'pack-hervidor-electrico-material-tiempo-sarro-excel',
+    name: 'Pack Hervidor Eléctrico: Planilla Excel de Tiempo y Costo de Hervido, Comparador, Elegir Material y Descalcificación + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-hervidor-electrico-material-tiempo-sarro-excel.webp',
+    category: 'Material Eléctrico',
+    status: 'available',
+    sku: 'PACK-HERVIDOR-ELECTRICO',
   },
   {
     slug: 'llave-de-paso-1-2-so-bronce-stretto',
