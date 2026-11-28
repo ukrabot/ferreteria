@@ -670,6 +670,10 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Motosierra',
     filename: 'Pack-Motosierra-Ferreteria-Ukra.zip',
   },
+  'pack-bomba-recirculadora-caudal-retorno-temperatura-excel': {
+    name: 'Pack Bomba Recirculadora',
+    filename: 'Pack-Bomba-Recirculadora-Ferreteria-Ukra.zip',
+  },
 };
 const FILE_CHUNK = 90 * 1024; // keeps each statement under D1's 100 KB limit
 const MAX_FILE = 20 * 1024 * 1024;
@@ -3601,6 +3605,15 @@ const SEED_PRODUCTS = [
     category: 'Herramientas',
     status: 'available',
     sku: 'PACK-MOTOSIERRA',
+  },
+  {
+    slug: 'pack-bomba-recirculadora-caudal-retorno-temperatura-excel',
+    name: 'Pack Bomba Recirculadora de Agua Caliente: Planilla Excel de Agua Perdida, Caudal y Altura, Costo de Operación, Comparador de Bombas y Registro de Temperaturas + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-bomba-recirculadora-caudal-retorno-temperatura-excel.webp',
+    category: 'Gasfitería',
+    status: 'available',
+    sku: 'PACK-BOMBA-RECIRCULADORA',
   },
   {
     slug: 'llave-de-paso-1-2-so-bronce-stretto',
