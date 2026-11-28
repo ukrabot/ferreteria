@@ -678,6 +678,10 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Campana Extractora',
     filename: 'Pack-Campana-Extractora-Ferreteria-Ukra.zip',
   },
+  'pack-afilar-brocas-hss-rpm-simetria-galga-excel': {
+    name: 'Pack Afilar Brocas',
+    filename: 'Pack-Afilar-Brocas-Ferreteria-Ukra.zip',
+  },
 };
 const FILE_CHUNK = 90 * 1024; // keeps each statement under D1's 100 KB limit
 const MAX_FILE = 20 * 1024 * 1024;
@@ -3627,6 +3631,15 @@ const SEED_PRODUCTS = [
     category: 'Gasfitería',
     status: 'available',
     sku: 'PACK-CAMPANA-EXTRACTORA',
+  },
+  {
+    slug: 'pack-afilar-brocas-hss-rpm-simetria-galga-excel',
+    name: 'Pack Afilar Brocas HSS: Planilla Excel de RPM por Material, Afilar o Comprar, Control de Simetría e Inventario + Guía + Galga de 118° y 135°',
+    price: 7990,
+    image: '/producto/pack-afilar-brocas-hss-rpm-simetria-galga-excel.webp',
+    category: 'Herramientas',
+    status: 'available',
+    sku: 'PACK-AFILAR-BROCAS',
   },
   {
     slug: 'llave-de-paso-1-2-so-bronce-stretto',
