@@ -690,6 +690,10 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Compresor de Aire',
     filename: 'Pack-Compresor-Aire-Ferreteria-Ukra.zip',
   },
+  'pack-ventilador-techo-tamano-altura-anclaje-excel': {
+    name: 'Pack Ventilador de Techo',
+    filename: 'Pack-Ventilador-Techo-Ferreteria-Ukra.zip',
+  },
 };
 const FILE_CHUNK = 90 * 1024; // keeps each statement under D1's 100 KB limit
 const MAX_FILE = 20 * 1024 * 1024;
@@ -3666,6 +3670,15 @@ const SEED_PRODUCTS = [
     category: 'Herramientas',
     status: 'available',
     sku: 'PACK-COMPRESOR-AIRE',
+  },
+  {
+    slug: 'pack-ventilador-techo-tamano-altura-anclaje-excel',
+    name: 'Pack Ventilador de Techo: Planilla Excel de Tamaño y Altura, Peso y Anclaje, Comparador, Consumo y Diagnóstico + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-ventilador-techo-tamano-altura-anclaje-excel.webp',
+    category: 'Material Eléctrico',
+    status: 'available',
+    sku: 'PACK-VENTILADOR-TECHO',
   },
   {
     slug: 'llave-de-paso-1-2-so-bronce-stretto',
