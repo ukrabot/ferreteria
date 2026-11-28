@@ -6715,21 +6715,31 @@ async function handleGetShipping(env) {
 
 // ── Site config (AdSense on product pages) ──────────────────────────
 
+const NUDGE2_TITLE = '¿Te llevas el pack de este artículo?';
+const NUDGE2_TEXT = 'Planilla Excel, guía y checklist listos para usar. Lo descargas apenas pagas.';
+
 async function getSiteConfig(env) {
   try {
     const rows = await env.DB.prepare(
-      `SELECT key, value FROM settings WHERE key IN ('adsense_products', 'adsense_blog', 'pack_nudge', 'pack_nudge_seconds')`
+      `SELECT key, value FROM settings WHERE key IN ('adsense_products', 'adsense_blog', 'pack_nudge', 'pack_nudge_seconds',
+        'pack_nudge2', 'pack_nudge2_seconds', 'pack_nudge2_title', 'pack_nudge2_text')`
     ).all();
     const v = Object.fromEntries((rows.results || []).map(r => [r.key, r.value]));
     // Products: off unless enabled. Blog: on unless disabled (it always had ads).
     // Pack notice in blog articles: on unless disabled, after 30 s by default.
+    // Second notice: centered, shown when the reader closed the first one; on by default, 30 s later.
     const secs = parseInt(v.pack_nudge_seconds);
+    const secs2 = parseInt(v.pack_nudge2_seconds);
     return {
       adsense_products: v.adsense_products === '1', adsense_blog: v.adsense_blog !== '0',
       pack_nudge: v.pack_nudge !== '0', pack_nudge_seconds: secs >= 5 && secs <= 600 ? secs : 30,
+      pack_nudge2: v.pack_nudge2 !== '0', pack_nudge2_seconds: secs2 >= 5 && secs2 <= 600 ? secs2 : 30,
+      pack_nudge2_title: v.pack_nudge2_title || NUDGE2_TITLE, pack_nudge2_text: v.pack_nudge2_text || NUDGE2_TEXT,
     };
   } catch {
-    return { adsense_products: false, adsense_blog: true, pack_nudge: true, pack_nudge_seconds: 30 }; // settings table not created yet
+    // settings table not created yet
+    return { adsense_products: false, adsense_blog: true, pack_nudge: true, pack_nudge_seconds: 30,
+      pack_nudge2: true, pack_nudge2_seconds: 30, pack_nudge2_title: NUDGE2_TITLE, pack_nudge2_text: NUDGE2_TEXT };
   }
 }
 
@@ -6957,6 +6967,30 @@ async function handleAdminSettings(request, env) {
       `INSERT INTO settings (key, value) VALUES ('pack_nudge_seconds', ?)
        ON CONFLICT(key) DO UPDATE SET value = excluded.value`
     ).bind(String(secs)));
+  }
+  if (data.pack_nudge2 !== undefined) {
+    updates.push(env.DB.prepare(
+      `INSERT INTO settings (key, value) VALUES ('pack_nudge2', ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value`
+    ).bind(data.pack_nudge2 ? '1' : '0'));
+  }
+  if (data.pack_nudge2_seconds !== undefined) {
+    const secs = parseInt(data.pack_nudge2_seconds);
+    if (isNaN(secs) || secs < 5 || secs > 600) return err('Segundos inválidos: entre 5 y 600');
+    updates.push(env.DB.prepare(
+      `INSERT INTO settings (key, value) VALUES ('pack_nudge2_seconds', ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value`
+    ).bind(String(secs)));
+  }
+  for (const [key, max] of [['pack_nudge2_title', 90], ['pack_nudge2_text', 220]]) {
+    if (data[key] === undefined) continue;
+    const t = String(data[key]).replace(/\s+/g, ' ').trim();
+    if (t.length > max) return err(`Texto demasiado largo: máximo ${max} caracteres`);
+    // Empty text goes back to the default.
+    updates.push(t ? env.DB.prepare(
+      `INSERT INTO settings (key, value) VALUES (?, ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value`
+    ).bind(key, t) : env.DB.prepare(`DELETE FROM settings WHERE key = ?`).bind(key));
   }
   for (const key of ['shipping_cost', 'free_shipping_min']) {
     if (data[key] === undefined) continue;

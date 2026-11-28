@@ -816,7 +816,13 @@
     // On/off and delay come from /admin/ (Ajustes); defaults: on, 30 s.
     const cfg = await fetchJSON('/api/site-config', 4000);
     if (cfg && cfg.pack_nudge === false) return;
-    const DELAY = (cfg && cfg.pack_nudge_seconds > 0 ? cfg.pack_nudge_seconds : 30) * 1000;
+    let DELAY = (cfg && cfg.pack_nudge_seconds > 0 ? cfg.pack_nudge_seconds : 30) * 1000;
+    // Second notice: a centered window, counted from the moment the reader closes the first one.
+    const second = !cfg || cfg.pack_nudge2 !== false;
+    const DELAY2 = (cfg && cfg.pack_nudge2_seconds > 0 ? cfg.pack_nudge2_seconds : 30) * 1000;
+    const head2 = (cfg && cfg.pack_nudge2_title) || '¿Te llevas el pack de este artículo?';
+    const text2 = (cfg && cfg.pack_nudge2_text) || 'Planilla Excel, guía y checklist listos para usar. Lo descargas apenas pagas.';
+    let stage = 1;
 
     const box = src.closest('section') || src.parentElement;
     const titleEl = box && box.querySelector('h2, h3');
@@ -841,7 +847,8 @@
       if (document.visibilityState === 'visible') visibleMs += now - last;
       last = now;
       const cookie = document.querySelector('.cookie-banner.visible');
-      if (visibleMs >= DELAY && !boxInView && !cookie && !getCart().some(i => i.slug === slug)) show();
+      if (getCart().some(i => i.slug === slug)) { done = true; return; }
+      if (visibleMs >= DELAY && !boxInView && !cookie) (stage === 1 ? show : showModal)();
       else setTimeout(tick, 2000);
     }
     document.addEventListener('visibilitychange', () => { last = Date.now(); });
@@ -881,12 +888,74 @@
       el.querySelector('.ukra-nudge-more').href = href;
       document.body.appendChild(el);
       requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
-      const close = () => { remember(); el.classList.remove('on'); setTimeout(() => el.remove(), 400); document.removeEventListener('keydown', onKey); };
+      const close = () => {
+        remember(); el.classList.remove('on'); setTimeout(() => el.remove(), 400); document.removeEventListener('keydown', onKey);
+        if (second && !done) { stage = 2; DELAY = DELAY2; visibleMs = 0; last = Date.now(); shown = false; setTimeout(tick, 2000); }
+      };
       const onKey = e => { if (e.key === 'Escape') close(); };
       document.addEventListener('keydown', onKey);
       el.querySelector('.ukra-nudge-x').onclick = close;
       el.querySelector('.ukra-nudge-buy').onclick = () => { remember(); src.click(); };
       el.querySelector('.ukra-nudge-more').addEventListener('click', remember);
+    }
+
+    function showModal() {
+      shown = true;
+      const st = document.createElement('style');
+      st.textContent = `
+.ukra-modal-bg{position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.6);opacity:0;transition:opacity .3s ease}
+.ukra-modal-bg.on{opacity:1}
+.ukra-modal{position:relative;width:440px;max-width:100%;max-height:calc(100vh - 32px);overflow:auto;background:#fff;color:#0F172A;border-radius:20px;box-shadow:0 30px 80px rgba(15,23,42,.45);font-family:Inter,system-ui,sans-serif;text-align:center;transform:scale(.94) translateY(12px);transition:transform .3s ease}
+.ukra-modal-bg.on .ukra-modal{transform:none}
+.ukra-modal-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border:none;border-radius:50%;background:rgba(15,23,42,.08);color:#334155;font-size:20px;line-height:1;cursor:pointer;z-index:1}
+.ukra-modal-x:hover{background:rgba(15,23,42,.16);color:#0F172A}
+.ukra-modal-img{display:block;width:100%;height:210px;object-fit:contain;background:#F1F5F9;border-radius:20px 20px 0 0}
+.ukra-modal-in{padding:20px 24px 22px}
+.ukra-modal-eb{margin:0 0 6px;font-size:.74rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#D9381E}
+.ukra-modal-h{margin:0 0 8px;font-size:1.35rem;font-weight:900;line-height:1.25;color:#0F172A}
+.ukra-modal-t{margin:0 0 6px;font-size:.95rem;font-weight:700;color:#334155}
+.ukra-modal-txt{margin:0 0 12px;font-size:.92rem;line-height:1.5;color:#475569}
+.ukra-modal-p{margin:0 0 14px;font-size:1.6rem;font-weight:900;color:#0F172A}
+.ukra-modal-p small{font-size:.78rem;font-weight:600;color:#64748B}
+.ukra-modal-buy{display:block;width:100%;border:none;border-radius:999px;background:#D9381E;color:#fff;font-weight:800;font-size:1rem;padding:13px 16px;cursor:pointer}
+.ukra-modal-buy:hover{background:#B82A13}
+.ukra-modal-more{display:inline-block;margin-top:10px;font-size:.88rem;font-weight:700;color:#D9381E;text-decoration:none}
+.ukra-modal-no{display:block;margin:6px auto 0;border:none;background:none;font-size:.82rem;color:#64748B;cursor:pointer;text-decoration:underline}
+@media (max-width:600px){.ukra-modal-img{height:160px}.ukra-modal-in{padding:16px 18px 18px}.ukra-modal-h{font-size:1.2rem}}`;
+      document.head.appendChild(st);
+      const bg = document.createElement('div');
+      bg.className = 'ukra-modal-bg';
+      bg.innerHTML = `<div class="ukra-modal" role="dialog" aria-modal="true" aria-labelledby="ukra-modal-h">
+<button type="button" class="ukra-modal-x" aria-label="Cerrar">×</button>
+<img class="ukra-modal-img" alt="">
+<div class="ukra-modal-in"><p class="ukra-modal-eb">Pack digital para este artículo</p>
+<p class="ukra-modal-h" id="ukra-modal-h"></p><p class="ukra-modal-t"></p><p class="ukra-modal-txt"></p>
+<p class="ukra-modal-p">${fmt(price)} <small>CLP · descarga inmediata</small></p>
+<button type="button" class="ukra-modal-buy">⬇️ Comprar nuestro pack digital</button>
+<a class="ukra-modal-more">Ver qué incluye</a>
+<button type="button" class="ukra-modal-no">No, gracias</button></div></div>`;
+      const img = bg.querySelector('img');
+      if (src.dataset.image) img.src = src.dataset.image; else img.remove();
+      bg.querySelector('.ukra-modal-h').textContent = head2;
+      bg.querySelector('.ukra-modal-t').textContent = title;
+      bg.querySelector('.ukra-modal-txt').textContent = text2;
+      bg.querySelector('.ukra-modal-more').href = href;
+      const prevFocus = document.activeElement;
+      document.body.appendChild(bg);
+      requestAnimationFrame(() => requestAnimationFrame(() => bg.classList.add('on')));
+      bg.querySelector('.ukra-modal-buy').focus({ preventScroll: true });
+      const close = () => {
+        remember(); done = true; bg.classList.remove('on'); setTimeout(() => bg.remove(), 350);
+        document.removeEventListener('keydown', onKey);
+        if (prevFocus && prevFocus.focus) try { prevFocus.focus({ preventScroll: true }); } catch {}
+      };
+      const onKey = e => { if (e.key === 'Escape') close(); };
+      document.addEventListener('keydown', onKey);
+      bg.addEventListener('click', e => { if (e.target === bg) close(); });
+      bg.querySelector('.ukra-modal-x').onclick = close;
+      bg.querySelector('.ukra-modal-no').onclick = close;
+      bg.querySelector('.ukra-modal-buy').onclick = () => { close(); src.click(); };
+      bg.querySelector('.ukra-modal-more').addEventListener('click', remember);
     }
   }
 

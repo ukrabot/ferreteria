@@ -290,7 +290,7 @@ tr:hover td{background:rgba(15,23,42,.3)}
 
       <div class="settings-card" style="margin-top:16px">
         <h2>Aviso de pack digital en el blog</h2>
-        <p class="settings-help">Cuando alguien lleva un rato leyendo un artículo que tiene pack, aparece un aviso para comprarlo. Si lo cierra, no lo vuelve a ver en 3 días.</p>
+        <p class="settings-help">Cuando alguien lleva un rato leyendo un artículo que tiene pack, aparece un aviso abajo a la izquierda para comprarlo. Si lo cierra, puede salir un segundo aviso al centro de la pantalla (ver abajo). Después de eso no vuelve a ver avisos de ese pack en 3 días.</p>
         <label class="switch-row">
           <span class="switch">
             <input type="checkbox" id="set-nudge" onchange="saveNudge(this.checked)">
@@ -306,6 +306,32 @@ tr:hover td{background:rgba(15,23,42,.3)}
           <button type="submit" class="submit-btn" id="nudge-secs-submit">Guardar tiempo</button>
         </form>
         <p class="settings-help" style="margin-top:12px;margin-bottom:0">Entre 5 y 600 segundos. Solo cuenta el tiempo con la pestaña a la vista. Los cambios se aplican en hasta 1 minuto.</p>
+
+        <h3 style="margin:22px 0 6px;font-size:1rem">Segundo aviso (al centro de la pantalla)</h3>
+        <p class="settings-help">Sale solo si el lector cerró el primer aviso sin comprar, después de los segundos que indiques. Muestra la foto, el nombre y el precio del pack, con tu título y tu texto.</p>
+        <label class="switch-row">
+          <span class="switch">
+            <input type="checkbox" id="set-nudge2" onchange="saveNudge2(this.checked)">
+            <span class="slider"></span>
+          </span>
+          <span id="nudge2-label">Cargando…</span>
+        </label>
+        <form class="add-form" onsubmit="return saveNudge2Fields(event)" style="margin-top:14px">
+          <div>
+            <label for="set-nudge2-secs">Mostrarlo después de cerrar el primero (segundos)</label>
+            <input id="set-nudge2-secs" type="number" min="5" max="600" step="1" required placeholder="30">
+          </div>
+          <div>
+            <label for="set-nudge2-title">Título (máx. 90 caracteres)</label>
+            <input id="set-nudge2-title" type="text" maxlength="90" placeholder="¿Te llevas el pack de este artículo?">
+          </div>
+          <div>
+            <label for="set-nudge2-text">Texto (máx. 220 caracteres)</label>
+            <input id="set-nudge2-text" type="text" maxlength="220" placeholder="Planilla Excel, guía y checklist listos para usar. Lo descargas apenas pagas.">
+          </div>
+          <button type="submit" class="submit-btn" id="nudge2-submit">Guardar segundo aviso</button>
+        </form>
+        <p class="settings-help" style="margin-top:12px;margin-bottom:0">Si dejas el título o el texto vacío, se usa el texto de ejemplo. Se cierra con la X, con «No, gracias», con Esc o tocando fuera de la ventana.</p>
       </div>
 
       <div class="settings-card" style="margin-top:16px">
@@ -461,6 +487,7 @@ tr:hover td{background:rgba(15,23,42,.3)}
       setDigitalPriceUI(d);
       setNudgeUI(d.pack_nudge !== false);
       $('set-nudge-secs').value = d.pack_nudge_seconds || 30;
+      setNudge2UI(d);
     } catch {}
   }
 
@@ -507,6 +534,69 @@ tr:hover td{background:rgba(15,23,42,.3)}
       else toast(d.error || 'Error al guardar', true);
     } catch { toast('Error de conexión', true); }
     btn.disabled = false; btn.textContent = 'Guardar tiempo';
+    return false;
+  };
+
+  // Second notice (centered) ─────────────────────────────────────────
+
+  const NUDGE2_DEFAULTS = {
+    title: '¿Te llevas el pack de este artículo?',
+    text: 'Planilla Excel, guía y checklist listos para usar. Lo descargas apenas pagas.',
+  };
+
+  function setNudge2Switch(on) {
+    $('set-nudge2').checked = on;
+    $('nudge2-label').textContent = on ? 'Segundo aviso activado' : 'Segundo aviso desactivado';
+    $('nudge2-label').style.color = on ? '#4ade80' : '#94a3b8';
+  }
+
+  function setNudge2UI(d) {
+    setNudge2Switch(d.pack_nudge2 !== false);
+    $('set-nudge2-secs').value = d.pack_nudge2_seconds || 30;
+    // Show the default text as a placeholder, not as a saved value.
+    $('set-nudge2-title').value = d.pack_nudge2_title && d.pack_nudge2_title !== NUDGE2_DEFAULTS.title ? d.pack_nudge2_title : '';
+    $('set-nudge2-text').value = d.pack_nudge2_text && d.pack_nudge2_text !== NUDGE2_DEFAULTS.text ? d.pack_nudge2_text : '';
+  }
+
+  window.saveNudge2 = async function(on) {
+    const box = $('set-nudge2');
+    box.disabled = true;
+    try {
+      const res = await apiFetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pack_nudge2: on }),
+      });
+      const d = await res.json();
+      if (res.ok) {
+        setNudge2Switch(d.pack_nudge2 !== false);
+        toast(d.pack_nudge2 !== false ? 'Segundo aviso activado' : 'Segundo aviso desactivado');
+      } else { setNudge2Switch(!on); toast(d.error || 'Error al guardar', true); }
+    } catch { setNudge2Switch(!on); toast('Error de conexión', true); }
+    box.disabled = false;
+  };
+
+  window.saveNudge2Fields = async function(e) {
+    e.preventDefault();
+    const pack_nudge2_seconds = parseInt($('set-nudge2-secs').value);
+    if (isNaN(pack_nudge2_seconds) || pack_nudge2_seconds < 5 || pack_nudge2_seconds > 600) { toast('Pon entre 5 y 600 segundos', true); return false; }
+    const btn = $('nudge2-submit');
+    btn.disabled = true; btn.textContent = 'Guardando…';
+    try {
+      const res = await apiFetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pack_nudge2_seconds,
+          pack_nudge2_title: $('set-nudge2-title').value.trim(),
+          pack_nudge2_text: $('set-nudge2-text').value.trim(),
+        }),
+      });
+      const d = await res.json();
+      if (res.ok) { setNudge2UI(d); toast(`El segundo aviso saldrá ${d.pack_nudge2_seconds} segundos después de cerrar el primero`); }
+      else toast(d.error || 'Error al guardar', true);
+    } catch { toast('Error de conexión', true); }
+    btn.disabled = false; btn.textContent = 'Guardar segundo aviso';
     return false;
   };
 
