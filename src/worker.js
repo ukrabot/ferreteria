@@ -666,6 +666,10 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Tabique Yeso Cartón',
     filename: 'Pack-Tabique-Yeso-Carton-Ferreteria-Ukra.zip',
   },
+  'pack-motosierra-elegir-cadena-mezcla-mantencion-excel': {
+    name: 'Pack Motosierra',
+    filename: 'Pack-Motosierra-Ferreteria-Ukra.zip',
+  },
 };
 const FILE_CHUNK = 90 * 1024; // keeps each statement under D1's 100 KB limit
 const MAX_FILE = 20 * 1024 * 1024;
@@ -3588,6 +3592,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TABIQUE-YESO-CARTON',
+  },
+  {
+    slug: 'pack-motosierra-elegir-cadena-mezcla-mantencion-excel',
+    name: 'Pack Motosierra: Planilla Excel para Elegir Espada y Motor, Cadena y Lima, Mezcla 1:50, Mantención y Costo por Hora + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-motosierra-elegir-cadena-mezcla-mantencion-excel.webp',
+    category: 'Herramientas',
+    status: 'available',
+    sku: 'PACK-MOTOSIERRA',
   },
   {
     slug: 'llave-de-paso-1-2-so-bronce-stretto',
