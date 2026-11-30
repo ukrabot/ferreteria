@@ -694,6 +694,10 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Ventilador de Techo',
     filename: 'Pack-Ventilador-Techo-Ferreteria-Ukra.zip',
   },
+  'pack-tira-led-12v-fuente-tramos-cable-excel': {
+    name: 'Pack Tira LED 12 V',
+    filename: 'Pack-Tira-LED-12V-Ferreteria-Ukra.zip',
+  },
 };
 const FILE_CHUNK = 90 * 1024; // keeps each statement under D1's 100 KB limit
 const MAX_FILE = 20 * 1024 * 1024;
@@ -3679,6 +3683,15 @@ const SEED_PRODUCTS = [
     category: 'Material Eléctrico',
     status: 'available',
     sku: 'PACK-VENTILADOR-TECHO',
+  },
+  {
+    slug: 'pack-tira-led-12v-fuente-tramos-cable-excel',
+    name: 'Pack Tira LED 12 V: Planilla Excel de Tramos, Fuente, Cable, 12 o 24 V, Controlador, Consumo y Materiales + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-tira-led-12v-fuente-tramos-cable-excel.webp',
+    category: 'Material Eléctrico',
+    status: 'available',
+    sku: 'PACK-TIRA-LED-12V',
   },
   {
     slug: 'llave-de-paso-1-2-so-bronce-stretto',

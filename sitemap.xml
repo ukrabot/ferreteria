@@ -1028,7 +1028,7 @@
   </url>
   <url>
     <loc>https://www.ferreteriaukra.cl/blog/instalar-tira-led-con-transformador-12v/</loc>
-    <lastmod>2026-08-31</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2817,6 +2817,12 @@
   <url>
     <loc>https://www.ferreteriaukra.cl/producto/pack-ventilador-techo-tamano-altura-anclaje-excel/</loc>
     <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.ferreteriaukra.cl/producto/pack-tira-led-12v-fuente-tramos-cable-excel/</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
