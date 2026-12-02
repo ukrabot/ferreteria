@@ -730,79 +730,6 @@
     });
   }
 
-  // ── AdSense on product pages / catalog (toggled from /admin/) ─────
-
-  const ADS_CLIENT = 'ca-pub-7032484018692343';
-  const ADS_SLOT = '7434550690';
-
-  function makeAdSlot() {
-    const wrap = document.createElement('div');
-    wrap.className = 'ukra-ad';
-    wrap.setAttribute('role', 'region');
-    wrap.setAttribute('aria-label', 'Publicidad');
-    wrap.style.cssText = 'margin:28px 0;min-height:280px;text-align:center;clear:both';
-    wrap.innerHTML = `<ins class="adsbygoogle" style="display:block" data-ad-client="${ADS_CLIENT}" data-ad-slot="${ADS_SLOT}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
-    return wrap;
-  }
-
-  async function initAds() {
-    const cfg = await fetchJSON('/api/site-config', 4000);
-    if (!cfg || !cfg.adsense_products) return;
-    if (document.querySelector('.ukra-ad')) return;
-
-    // Where to place up to 3 ad units
-    const spots = [];
-    const prose = document.querySelector('article.prose');
-    if (prose) {
-      // Product page: after the table of contents, before the first buy box, before the FAQ
-      const toc = prose.querySelector('.toc');
-      if (toc) spots.push(['after', toc]);
-      const buy = prose.querySelector('.buy-box');
-      if (buy) spots.push(['before', buy]);
-      const faq = prose.querySelector('#preguntas') || prose.querySelector('.sources') || prose.querySelector('.disclosure');
-      if (faq) spots.push(['before', faq]);
-    } else {
-      // Catalog: before the grid, a full-width row inside the grid after card 12, after the grid
-      const g1 = document.getElementById('prodGrid');
-      if (g1) {
-        spots.push(['before', g1]);
-        const cards = g1.querySelectorAll(':scope > .card-prod');
-        if (cards.length > 16) spots.push(['row', cards[11]]);
-        spots.push(['after', g1]);
-      }
-    }
-    if (!spots.length) return;
-
-    spots.slice(0, 3).forEach(([where, el]) => {
-      const ad = makeAdSlot();
-      if (where === 'row') {
-        ad.style.gridColumn = '1 / -1'; ad.style.margin = '4px 0';
-        el.insertAdjacentElement('afterend', ad);
-        // Keep the in-grid ad after the 12th visible card (pagination, filters and search hide cards)
-        const sync = () => setTimeout(() => {
-          const visible = [...document.querySelectorAll('#prodGrid > .card-prod')].filter(c => c.style.display !== 'none');
-          if (visible.length > 16) { visible[11].insertAdjacentElement('afterend', ad); ad.style.display = ''; }
-          else ad.style.display = 'none';
-        }, 0);
-        ['catalog:render', 'click', 'input'].forEach(ev => document.addEventListener(ev, sync)); sync();
-      }
-      else if (where === 'after') el.insertAdjacentElement('afterend', ad);
-      else el.insertAdjacentElement('beforebegin', ad);
-    });
-
-    if (!document.querySelector('script[src*="adsbygoogle.js"]')) {
-      const sc = document.createElement('script');
-      sc.async = true;
-      sc.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS_CLIENT}`;
-      sc.crossOrigin = 'anonymous';
-      document.head.appendChild(sc);
-    }
-    document.querySelectorAll('.ukra-ad ins.adsbygoogle').forEach(() => {
-      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
-    });
-  }
-
-
   // ── Blog: after some time reading (set in /admin/), suggest the article's pack ──
 
   async function initPackNudge() {
@@ -968,7 +895,6 @@
     const path = window.location.pathname;
     if (path.startsWith('/producto/')) initProductPage();
     if (path.startsWith('/productos')) initCatalogPage();
-    if (path.startsWith('/producto/') || path.startsWith('/productos')) initAds();
     if (path.startsWith('/checkout')) initCheckoutPage();
     if (path.startsWith('/orden')) initOrderPage();
     if (path.startsWith('/blog/')) initPackNudge();

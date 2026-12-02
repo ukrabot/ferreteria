@@ -6765,7 +6765,7 @@ async function handleGetShipping(env) {
   return json(await getShippingSettings(env));
 }
 
-// ── Site config (AdSense on product pages) ──────────────────────────
+// ── Site config (pack notices in the blog) ──────────────────────────
 
 const NUDGE2_TITLE = '¿Te llevas el pack de este artículo?';
 const NUDGE2_TEXT = 'Planilla Excel, guía y checklist listos para usar. Lo descargas apenas pagas.';
@@ -6773,53 +6773,35 @@ const NUDGE2_TEXT = 'Planilla Excel, guía y checklist listos para usar. Lo desc
 async function getSiteConfig(env) {
   try {
     const rows = await env.DB.prepare(
-      `SELECT key, value FROM settings WHERE key IN ('adsense_products', 'adsense_blog', 'pack_nudge', 'pack_nudge_seconds',
+      `SELECT key, value FROM settings WHERE key IN ('pack_nudge', 'pack_nudge_seconds',
         'pack_nudge2', 'pack_nudge2_seconds', 'pack_nudge2_title', 'pack_nudge2_text')`
     ).all();
     const v = Object.fromEntries((rows.results || []).map(r => [r.key, r.value]));
-    // Products: off unless enabled. Blog: on unless disabled (it always had ads).
     // Pack notice in blog articles: on unless disabled, after 30 s by default.
     // Second notice: centered, shown when the reader closed the first one; on by default, 30 s later.
     const secs = parseInt(v.pack_nudge_seconds);
     const secs2 = parseInt(v.pack_nudge2_seconds);
     return {
-      adsense_products: v.adsense_products === '1', adsense_blog: v.adsense_blog !== '0',
       pack_nudge: v.pack_nudge !== '0', pack_nudge_seconds: secs >= 5 && secs <= 600 ? secs : 30,
       pack_nudge2: v.pack_nudge2 !== '0', pack_nudge2_seconds: secs2 >= 5 && secs2 <= 600 ? secs2 : 30,
       pack_nudge2_title: v.pack_nudge2_title || NUDGE2_TITLE, pack_nudge2_text: v.pack_nudge2_text || NUDGE2_TEXT,
     };
   } catch {
     // settings table not created yet
-    return { adsense_products: false, adsense_blog: true, pack_nudge: true, pack_nudge_seconds: 30,
+    return { pack_nudge: true, pack_nudge_seconds: 30,
       pack_nudge2: true, pack_nudge2_seconds: 30, pack_nudge2_title: NUDGE2_TITLE, pack_nudge2_text: NUDGE2_TEXT };
   }
 }
 
-// ── Blog pages: strip AdSense when disabled in /admin/ ──────────────
-// Blog HTML is static with the ad code inline; with run_worker_first the
-// Worker serves it from ASSETS and removes the loader script and ad units.
-
-let blogAdsCache = { value: true, at: 0 };
-async function blogAdsEnabled(env) {
-  if (Date.now() - blogAdsCache.at < 30000) return blogAdsCache.value;
-  const timeout = new Promise(resolve => setTimeout(resolve, 1500, null));
-  const cfg = await Promise.race([getSiteConfig(env), timeout]);
-  if (cfg) blogAdsCache = { value: cfg.adsense_blog, at: Date.now() };
-  return cfg ? cfg.adsense_blog : blogAdsCache.value;
-}
+// ── Blog pages ───────────────────────────────────────────────────────
+// Blog HTML is static; with run_worker_first the Worker serves it from
+// ASSETS so the pack boxes show the price set in /admin/.
 
 async function serveBlog(request, env) {
   const res = await env.ASSETS.fetch(request);
   const type = res.headers.get('Content-Type') || '';
   if (request.method !== 'GET' || !res.ok || !type.includes('text/html')) return res;
-  const priced = await withDbPrices(res, request, env, null);
-  if (await blogAdsEnabled(env)) return priced;
-  const remove = { element(el) { el.remove(); } };
-  const out = new HTMLRewriter()
-    .on('script[src*="adsbygoogle"]', remove)
-    .on('ins.adsbygoogle', remove)
-    .transform(priced);
-  return new Response(out.body, { status: out.status, statusText: out.statusText, headers: priced.headers });
+  return withDbPrices(res, request, env, null);
 }
 
 // ── Prices from D1 on static pages ──────────────────────────────────
@@ -6935,8 +6917,8 @@ async function servePriced(request, env, rawPath) {
   return withDbPrices(res, request, env, m ? m[1] : null);
 }
 
-// GET /api/site-config (public): product pages and /productos/ read it to
-// decide whether to show AdSense. Short cache so admin changes apply fast.
+// GET /api/site-config (public): blog articles read it for the pack notices.
+// Short cache so admin changes apply fast.
 async function handleGetSiteConfig(env) {
   const res = json(await getSiteConfig(env));
   res.headers.set('Cache-Control', 'public, max-age=60');
@@ -6993,19 +6975,6 @@ async function handleAdminSettings(request, env) {
   let data;
   try { data = await request.json(); } catch { return err('JSON inválido'); }
   const updates = [];
-  if (data.adsense_blog !== undefined) {
-    updates.push(env.DB.prepare(
-      `INSERT INTO settings (key, value) VALUES ('adsense_blog', ?)
-       ON CONFLICT(key) DO UPDATE SET value = excluded.value`
-    ).bind(data.adsense_blog ? '1' : '0'));
-    blogAdsCache = { value: !!data.adsense_blog, at: Date.now() };
-  }
-  if (data.adsense_products !== undefined) {
-    updates.push(env.DB.prepare(
-      `INSERT INTO settings (key, value) VALUES ('adsense_products', ?)
-       ON CONFLICT(key) DO UPDATE SET value = excluded.value`
-    ).bind(data.adsense_products ? '1' : '0'));
-  }
   if (data.pack_nudge !== undefined) {
     updates.push(env.DB.prepare(
       `INSERT INTO settings (key, value) VALUES ('pack_nudge', ?)
@@ -7184,7 +7153,7 @@ export default {
         });
       }
 
-      // Blog articles (run_worker_first): AdSense on/off from /admin/
+      // Blog articles (run_worker_first): pack prices from /admin/
       if (rawPath === '/blog' || rawPath.startsWith('/blog/')) return serveBlog(request, env);
       // Static pages that show prices (run_worker_first): use the price from /admin/
       if (rawPath === '/' || rawPath === '/index.html' || rawPath.startsWith('/producto/') || rawPath.startsWith('/productos')) {

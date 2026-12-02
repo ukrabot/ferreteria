@@ -253,28 +253,6 @@ tr:hover td{background:rgba(15,23,42,.3)}
       </div>
 
       <div class="settings-card" style="margin-top:16px">
-        <h2>Publicidad Google AdSense</h2>
-        <p class="settings-help">Activa o desactiva los anuncios por separado en la tienda y en el blog.</p>
-        <p class="settings-help" style="margin-bottom:6px"><strong>Productos:</strong> /productos/ y todas las páginas de producto.</p>
-        <label class="switch-row">
-          <span class="switch">
-            <input type="checkbox" id="set-adsense" onchange="saveAdsense(this.checked)">
-            <span class="slider"></span>
-          </span>
-          <span id="adsense-label">Cargando…</span>
-        </label>
-        <p class="settings-help" style="margin:14px 0 6px"><strong>Blog:</strong> todos los artículos de /blog/.</p>
-        <label class="switch-row">
-          <span class="switch">
-            <input type="checkbox" id="set-adsense-blog" onchange="saveAdsenseBlog(this.checked)">
-            <span class="slider"></span>
-          </span>
-          <span id="adsense-blog-label">Cargando…</span>
-        </label>
-        <p class="settings-help" style="margin-top:12px;margin-bottom:0">Los cambios se aplican en hasta 1 minuto. En productos, AdSense muestra 3 anuncios por página; en el blog se usan los anuncios que ya tiene cada artículo.</p>
-      </div>
-
-      <div class="settings-card" style="margin-top:16px">
         <h2>Precio general de productos digitales</h2>
         <p class="settings-help">Cambia de una vez el precio de todos los packs digitales (planillas, guías y checklists). Se aplica al instante en el checkout, en las fichas, en el catálogo, en la portada y en los recuadros del blog. Los packs nuevos que se publiquen también tomarán este precio.</p>
         <form class="add-form" onsubmit="return saveDigitalPrice(event)">
@@ -482,8 +460,6 @@ tr:hover td{background:rgba(15,23,42,.3)}
       $('set-cost').value = d.shipping_cost;
       $('set-free').value = d.free_shipping_min;
       updateShippingPreview();
-      setAdsenseUI(!!d.adsense_products);
-      setAdsenseBlogUI(d.adsense_blog !== false);
       setDigitalPriceUI(d);
       setNudgeUI(d.pack_nudge !== false);
       $('set-nudge-secs').value = d.pack_nudge_seconds || 30;
@@ -744,65 +720,6 @@ tr:hover td{background:rgba(15,23,42,.3)}
     loadDigital();
   };
 
-  function setAdsenseUI(on) {
-    $('set-adsense').checked = on;
-    $('adsense-label').textContent = on ? 'Anuncios activados en productos' : 'Anuncios desactivados en productos';
-    $('adsense-label').style.color = on ? '#4ade80' : '#94a3b8';
-  }
-
-  window.saveAdsense = async function(on) {
-    const box = $('set-adsense');
-    box.disabled = true;
-    try {
-      const res = await apiFetch('/api/admin/settings', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ adsense_products: on }),
-      });
-      const d = await res.json();
-      if (res.ok) {
-        setAdsenseUI(!!d.adsense_products);
-        toast(d.adsense_products ? 'AdSense activado en productos' : 'AdSense desactivado en productos');
-      } else {
-        setAdsenseUI(!on);
-        toast(d.error || 'Error al guardar', true);
-      }
-    } catch {
-      setAdsenseUI(!on);
-      toast('Error de conexión', true);
-    }
-    box.disabled = false;
-  };
-
-  function setAdsenseBlogUI(on) {
-    $('set-adsense-blog').checked = on;
-    $('adsense-blog-label').textContent = on ? 'Anuncios activados en el blog' : 'Anuncios desactivados en el blog';
-    $('adsense-blog-label').style.color = on ? '#4ade80' : '#94a3b8';
-  }
-
-  window.saveAdsenseBlog = async function(on) {
-    const box = $('set-adsense-blog');
-    box.disabled = true;
-    try {
-      const res = await apiFetch('/api/admin/settings', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ adsense_blog: on }),
-      });
-      const d = await res.json();
-      if (res.ok) {
-        setAdsenseBlogUI(d.adsense_blog !== false);
-        toast(d.adsense_blog !== false ? 'AdSense activado en el blog' : 'AdSense desactivado en el blog');
-      } else {
-        setAdsenseBlogUI(!on);
-        toast(d.error || 'Error al guardar', true);
-      }
-    } catch {
-      setAdsenseBlogUI(!on);
-      toast('Error de conexión', true);
-    }
-    box.disabled = false;
-  };
 
   window.saveShipping = async function(e) {
     e.preventDefault();
