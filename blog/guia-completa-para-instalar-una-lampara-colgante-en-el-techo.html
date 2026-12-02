@@ -1031,12 +1031,6 @@
     </div>
   </footer>
 
-  <!-- Banner de consentimiento de cookies (Ley 21.719) -->
-  <div class="cookie-banner" id="cookieBanner" role="dialog" aria-live="polite" aria-label="Aviso de cookies">
-    <p>Usamos cookies propias y de terceros (Google Analytics) para mejorar tu experiencia. Consulta nuestra <a href="/politica-de-privacidad/">Política de Privacidad</a>. Puedes aceptar o rechazar su uso.</p>
-    <button class="cookie-accept" id="cookieAccept">Aceptar</button>
-    <button class="cookie-reject" id="cookieReject">Rechazar</button>
-  </div>
 
   <script>
     // Barra de progreso de lectura
@@ -1067,40 +1061,16 @@
       });
     });
 
-    // Banner de cookies: solo carga Google Analytics tras consentimiento
+    // Google Analytics
     (function () {
-      const CONSENT_KEY = 'ukra_cookie_consent';
-      const banner = document.getElementById('cookieBanner');
-      const stored = localStorage.getItem(CONSENT_KEY);
-
-      function loadAnalyticsAndAds() {
-        var gaScript = document.createElement('script');
-        gaScript.async = true;
-        gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-8LQF2BQ14K';
-        document.head.appendChild(gaScript);
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-        gtag('config', 'G-8LQF2BQ14K');
-
-      }
-
-      if (stored === 'accepted') {
-        loadAnalyticsAndAds();
-      } else if (stored !== 'rejected') {
-        banner.classList.add('visible');
-      }
-
-      document.getElementById('cookieAccept').addEventListener('click', function () {
-        localStorage.setItem(CONSENT_KEY, 'accepted');
-        banner.classList.remove('visible');
-        loadAnalyticsAndAds();
-      });
-
-      document.getElementById('cookieReject').addEventListener('click', function () {
-        localStorage.setItem(CONSENT_KEY, 'rejected');
-        banner.classList.remove('visible');
-      });
+      var gaScript = document.createElement('script');
+      gaScript.async = true;
+      gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-8LQF2BQ14K';
+      document.head.appendChild(gaScript);
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', 'G-8LQF2BQ14K');
     })();
   </script>
 
