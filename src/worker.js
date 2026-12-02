@@ -706,6 +706,10 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Dieléctrico vs Antiestático',
     filename: 'Pack-Dielectrico-vs-Antiestatico-Ferreteria-Ukra.zip',
   },
+  'pack-cocina-a-lena-modelo-lena-instalacion-excel': {
+    name: 'Pack Cocina a Leña',
+    filename: 'Pack-Cocina-a-Lena-Ferreteria-Ukra.zip',
+  },
 };
 const FILE_CHUNK = 90 * 1024; // keeps each statement under D1's 100 KB limit
 const MAX_FILE = 20 * 1024 * 1024;
@@ -3718,6 +3722,15 @@ const SEED_PRODUCTS = [
     category: 'Material Eléctrico',
     status: 'available',
     sku: 'PACK-DIELECTRICO-ANTIESTATICO',
+  },
+  {
+    slug: 'pack-cocina-a-lena-modelo-lena-instalacion-excel',
+    name: 'Pack Cocina a Leña: Planilla Excel para Elegir Modelo, Leña Seca y Costo, Instalación, Presupuesto y Mantención + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-cocina-a-lena-modelo-lena-instalacion-excel.webp',
+    category: 'Construcción',
+    status: 'available',
+    sku: 'PACK-COCINA-LENA',
   },
   {
     slug: 'llave-de-paso-1-2-so-bronce-stretto',
