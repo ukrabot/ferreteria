@@ -710,6 +710,10 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Cocina a Leña',
     filename: 'Pack-Cocina-a-Lena-Ferreteria-Ukra.zip',
   },
+  'pack-cierrapuertas-hidraulico-tamano-ajuste-excel': {
+    name: 'Pack Cierrapuertas Hidráulico',
+    filename: 'Pack-Cierrapuertas-Ferreteria-Ukra.zip',
+  },
 };
 const FILE_CHUNK = 90 * 1024; // keeps each statement under D1's 100 KB limit
 const MAX_FILE = 20 * 1024 * 1024;
@@ -3731,6 +3735,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-COCINA-LENA',
+  },
+  {
+    slug: 'pack-cierrapuertas-hidraulico-tamano-ajuste-excel',
+    name: 'Pack Cierrapuertas Hidráulico: Planilla Excel de Tamaño EN 1154, Código, Comparar Modelos, Ajuste y Plan de Mantención + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-cierrapuertas-hidraulico-tamano-ajuste-excel.webp',
+    category: 'Herramientas',
+    status: 'available',
+    sku: 'PACK-CIERRAPUERTAS',
   },
   {
     slug: 'llave-de-paso-1-2-so-bronce-stretto',
