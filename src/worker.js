@@ -714,6 +714,10 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Cierrapuertas Hidráulico',
     filename: 'Pack-Cierrapuertas-Ferreteria-Ukra.zip',
   },
+  'pack-cerco-electrico-perimetro-letreros-ric11-excel': {
+    name: 'Pack Cerco Eléctrico de Seguridad',
+    filename: 'Pack-Cerco-Electrico-Ferreteria-Ukra.zip',
+  },
 };
 const FILE_CHUNK = 90 * 1024; // keeps each statement under D1's 100 KB limit
 const MAX_FILE = 20 * 1024 * 1024;
@@ -3744,6 +3748,15 @@ const SEED_PRODUCTS = [
     category: 'Herramientas',
     status: 'available',
     sku: 'PACK-CIERRAPUERTAS',
+  },
+  {
+    slug: 'pack-cerco-electrico-perimetro-letreros-ric11-excel',
+    name: 'Pack Cerco Eléctrico de Seguridad: Planilla Excel de Perímetro, Letreros, Materiales, Energizador, Batería y Checklist RIC N°11 + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-cerco-electrico-perimetro-letreros-ric11-excel.webp',
+    category: 'Material Eléctrico',
+    status: 'available',
+    sku: 'PACK-CERCO-ELECTRICO',
   },
   {
     slug: 'llave-de-paso-1-2-so-bronce-stretto',
