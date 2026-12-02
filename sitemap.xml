@@ -356,7 +356,7 @@
   </url>
   <url>
     <loc>https://www.ferreteriaukra.cl/blog/como-elegir-hidrolavadora-psi-caudal/</loc>
-    <lastmod>2026-08-11</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2823,6 +2823,12 @@
   <url>
     <loc>https://www.ferreteriaukra.cl/producto/pack-tira-led-12v-fuente-tramos-cable-excel/</loc>
     <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.ferreteriaukra.cl/producto/pack-hidrolavadora-presion-caudal-uso-excel/</loc>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

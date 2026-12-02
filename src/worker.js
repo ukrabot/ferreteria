@@ -698,6 +698,10 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Tira LED 12 V',
     filename: 'Pack-Tira-LED-12V-Ferreteria-Ukra.zip',
   },
+  'pack-hidrolavadora-presion-caudal-uso-excel': {
+    name: 'Pack Hidrolavadora',
+    filename: 'Pack-Hidrolavadora-Ferreteria-Ukra.zip',
+  },
 };
 const FILE_CHUNK = 90 * 1024; // keeps each statement under D1's 100 KB limit
 const MAX_FILE = 20 * 1024 * 1024;
@@ -3692,6 +3696,15 @@ const SEED_PRODUCTS = [
     category: 'Material Eléctrico',
     status: 'available',
     sku: 'PACK-TIRA-LED-12V',
+  },
+  {
+    slug: 'pack-hidrolavadora-presion-caudal-uso-excel',
+    name: 'Pack Hidrolavadora: Planilla Excel para Comparar Presión y Caudal, Clase según el Uso, Agua, Electricidad y Costo + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-hidrolavadora-presion-caudal-uso-excel.webp',
+    category: 'Herramientas',
+    status: 'available',
+    sku: 'PACK-HIDROLAVADORA',
   },
   {
     slug: 'llave-de-paso-1-2-so-bronce-stretto',
