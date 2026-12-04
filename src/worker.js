@@ -722,6 +722,10 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Caja Fuerte para el Hogar',
     filename: 'Pack-Caja-Fuerte-Ferreteria-Ukra.zip',
   },
+  'pack-pasto-sintetico-despiece-rollos-base-materiales-excel': {
+    name: 'Pack Pasto Sintético',
+    filename: 'Pack-Pasto-Sintetico-Ferreteria-Ukra.zip',
+  },
 };
 const FILE_CHUNK = 90 * 1024; // keeps each statement under D1's 100 KB limit
 const MAX_FILE = 20 * 1024 * 1024;
@@ -3770,6 +3774,15 @@ const SEED_PRODUCTS = [
     category: 'Material Eléctrico',
     status: 'available',
     sku: 'PACK-CAJA-FUERTE',
+  },
+  {
+    slug: 'pack-pasto-sintetico-despiece-rollos-base-materiales-excel',
+    name: 'Pack Pasto Sintético: Planilla Excel de Área, Despiece de Rollos, Base, Materiales, Pendiente y Presupuesto + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-pasto-sintetico-despiece-rollos-base-materiales-excel.webp',
+    category: 'Construcción',
+    status: 'available',
+    sku: 'PACK-PASTO-SINTETICO',
   },
   {
     slug: 'llave-de-paso-1-2-so-bronce-stretto',
