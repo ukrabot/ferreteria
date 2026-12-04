@@ -734,6 +734,10 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Nivel Láser',
     filename: 'Pack-Nivel-Laser-Ferreteria-Ukra.zip',
   },
+  'pack-papel-mural-rollos-rapport-panos-excel': {
+    name: 'Pack Papel Mural',
+    filename: 'Pack-Papel-Mural-Ferreteria-Ukra.zip',
+  },
 };
 const FILE_CHUNK = 90 * 1024; // keeps each statement under D1's 100 KB limit
 const MAX_FILE = 20 * 1024 * 1024;
@@ -3809,6 +3813,15 @@ const SEED_PRODUCTS = [
     category: 'Herramientas',
     status: 'available',
     sku: 'PACK-NIVEL-LASER',
+  },
+  {
+    slug: 'pack-papel-mural-rollos-rapport-panos-excel',
+    name: 'Pack Papel Mural: Planilla Excel de Rollos con Rapport, Plan de Paños, Adhesivo y Presupuesto + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-papel-mural-rollos-rapport-panos-excel.webp',
+    category: 'Construcción',
+    status: 'available',
+    sku: 'PACK-PAPEL-MURAL',
   },
   {
     slug: 'llave-de-paso-1-2-so-bronce-stretto',
