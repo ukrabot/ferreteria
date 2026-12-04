@@ -730,6 +730,10 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Domótica',
     filename: 'Pack-Domotica-Ferreteria-Ukra.zip',
   },
+  'pack-nivel-laser-selector-calibracion-trazado-excel': {
+    name: 'Pack Nivel Láser',
+    filename: 'Pack-Nivel-Laser-Ferreteria-Ukra.zip',
+  },
 };
 const FILE_CHUNK = 90 * 1024; // keeps each statement under D1's 100 KB limit
 const MAX_FILE = 20 * 1024 * 1024;
@@ -3796,6 +3800,15 @@ const SEED_PRODUCTS = [
     category: 'Material Eléctrico',
     status: 'available',
     sku: 'PACK-DOMOTICA',
+  },
+  {
+    slug: 'pack-nivel-laser-selector-calibracion-trazado-excel',
+    name: 'Pack Nivel Láser: Planilla Excel de Tolerancia, Selector de Equipos, Prueba de Calibración, Nivel de Piso y Alturas de Hiladas + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-nivel-laser-selector-calibracion-trazado-excel.webp',
+    category: 'Herramientas',
+    status: 'available',
+    sku: 'PACK-NIVEL-LASER',
   },
   {
     slug: 'llave-de-paso-1-2-so-bronce-stretto',
