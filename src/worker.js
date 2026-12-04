@@ -726,6 +726,10 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Pasto Sintético',
     filename: 'Pack-Pasto-Sintetico-Ferreteria-Ukra.zip',
   },
+  'pack-domotica-casa-inteligente-plan-compatibilidad-excel': {
+    name: 'Pack Domótica',
+    filename: 'Pack-Domotica-Ferreteria-Ukra.zip',
+  },
 };
 const FILE_CHUNK = 90 * 1024; // keeps each statement under D1's 100 KB limit
 const MAX_FILE = 20 * 1024 * 1024;
@@ -3783,6 +3787,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-PASTO-SINTETICO',
+  },
+  {
+    slug: 'pack-domotica-casa-inteligente-plan-compatibilidad-excel',
+    name: 'Pack Domótica: Planilla Excel de Casa Inteligente con Compatibilidad, Red WiFi, Neutro, Cargas, Plan sin Internet y Presupuesto + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-domotica-casa-inteligente-plan-compatibilidad-excel.webp',
+    category: 'Material Eléctrico',
+    status: 'available',
+    sku: 'PACK-DOMOTICA',
   },
   {
     slug: 'llave-de-paso-1-2-so-bronce-stretto',
