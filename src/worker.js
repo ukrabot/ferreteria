@@ -718,6 +718,10 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Cerco Eléctrico de Seguridad',
     filename: 'Pack-Cerco-Electrico-Ferreteria-Ukra.zip',
   },
+  'pack-caja-fuerte-hogar-selector-anclaje-inventario-excel': {
+    name: 'Pack Caja Fuerte para el Hogar',
+    filename: 'Pack-Caja-Fuerte-Ferreteria-Ukra.zip',
+  },
 };
 const FILE_CHUNK = 90 * 1024; // keeps each statement under D1's 100 KB limit
 const MAX_FILE = 20 * 1024 * 1024;
@@ -3757,6 +3761,15 @@ const SEED_PRODUCTS = [
     category: 'Material Eléctrico',
     status: 'available',
     sku: 'PACK-CERCO-ELECTRICO',
+  },
+  {
+    slug: 'pack-caja-fuerte-hogar-selector-anclaje-inventario-excel',
+    name: 'Pack Caja Fuerte para el Hogar: Planilla Excel de Inventario, Capacidad, Selector de Modelos, Anclaje y Mantención + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-caja-fuerte-hogar-selector-anclaje-inventario-excel.webp',
+    category: 'Material Eléctrico',
+    status: 'available',
+    sku: 'PACK-CAJA-FUERTE',
   },
   {
     slug: 'llave-de-paso-1-2-so-bronce-stretto',
