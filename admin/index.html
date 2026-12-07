@@ -267,6 +267,31 @@ tr:hover td{background:rgba(15,23,42,.3)}
       </div>
 
       <div class="settings-card" style="margin-top:16px">
+        <h2>Asesor IA de Galpones</h2>
+        <p class="settings-help">Límites de uso de quienes compran el Pack Galpón 3D + Asesor IA, el modelo de OpenRouter y las recargas que pueden comprar con Flow o Mercado Pago. Los cambios se aplican en el siguiente mensaje.</p>
+        <div class="settings-preview" id="ai-status">Cargando…</div>
+        <form class="add-form" onsubmit="return saveAsesor(event)">
+          <div><label for="ai-model">Modelo de OpenRouter</label><input id="ai-model" required placeholder="deepseek/deepseek-v4.1-flash"></div>
+          <div class="row2">
+            <div><label for="ai-monthly">Tokens incluidos por mes</label><input id="ai-monthly" type="number" min="10000" step="10000" required></div>
+            <div><label for="ai-daily">Mensajes por día</label><input id="ai-daily" type="number" min="1" step="1" required></div>
+          </div>
+          <div><label for="ai-months">Meses de cuota mensual desde que el cliente activa el asesor</label><input id="ai-months" type="number" min="1" max="120" step="1" required></div>
+          <div class="row2">
+            <div><label for="ai-r1-tokens">Recarga 1: tokens</label><input id="ai-r1-tokens" type="number" min="10000" step="10000" required></div>
+            <div><label for="ai-r1-price">Recarga 1: precio (CLP)</label><input id="ai-r1-price" type="number" min="350" step="10" required></div>
+          </div>
+          <div class="row2">
+            <div><label for="ai-r2-tokens">Recarga 2: tokens</label><input id="ai-r2-tokens" type="number" min="10000" step="10000" required></div>
+            <div><label for="ai-r2-price">Recarga 2: precio (CLP)</label><input id="ai-r2-price" type="number" min="350" step="10" required></div>
+          </div>
+          <button type="submit" class="submit-btn" id="ai-submit">Guardar</button>
+        </form>
+        <p class="settings-help" style="margin-top:12px;margin-bottom:6px">Si cambias los límites o los precios, actualiza también el texto de la ficha del producto.</p>
+        <div id="ai-licenses"></div>
+      </div>
+
+      <div class="settings-card" style="margin-top:16px">
         <h2>Aviso de pack digital en el blog</h2>
         <p class="settings-help">Cuando alguien lleva un rato leyendo un artículo que tiene pack, aparece un aviso abajo a la izquierda para comprarlo. Si lo cierra, puede salir un segundo aviso al centro de la pantalla (ver abajo). Después de eso no vuelve a ver avisos de ese pack en 3 días.</p>
         <label class="switch-row">
@@ -434,7 +459,7 @@ tr:hover td{background:rgba(15,23,42,.3)}
   async function showDashboard() {
     $('login-screen').style.display = 'none';
     $('dashboard').style.display = 'block';
-    await Promise.all([loadStats(), loadProducts(), loadOrders(), loadShipping(), loadDigital()]);
+    await Promise.all([loadStats(), loadProducts(), loadOrders(), loadShipping(), loadDigital(), loadAsesor()]);
   }
 
   // ── Shipping settings ─────────────────────────────────────────────
@@ -613,6 +638,44 @@ tr:hover td{background:rgba(15,23,42,.3)}
     return false;
   };
 
+  // ── Asesor IA de Galpones ─────────────────────────────────────────
+
+  const AI_FIELDS = { 'ai-model': 'ai_model', 'ai-monthly': 'ai_monthly_tokens', 'ai-daily': 'ai_daily_messages', 'ai-months': 'ai_months',
+    'ai-r1-tokens': 'ai_r1_tokens', 'ai-r1-price': 'ai_r1_price', 'ai-r2-tokens': 'ai_r2_tokens', 'ai-r2-price': 'ai_r2_price' };
+  const nf = n => Number(n || 0).toLocaleString('es-CL');
+  function setAsesorUI(d) {
+    for (const [id, k] of Object.entries(AI_FIELDS)) $(id).value = d.config[k];
+    $('ai-status').innerHTML = d.openrouter
+      ? `✅ Clave de OpenRouter configurada. Modelo: <strong>${esc(d.config.ai_model)}</strong>.`
+      : '❌ Falta la clave: en Cloudflare agrega el secreto <strong>OPENROUTER_API_KEY</strong> (Workers → ferreteria → Settings → Variables and Secrets). Sin ella el asesor no responde.';
+    const rows = d.licenses || [];
+    $('ai-licenses').innerHTML = rows.length ? `<p class="settings-help" style="margin:10px 0 6px">Licencias (uso de ${esc(d.month)})</p>
+      <div style="overflow-x:auto"><table style="width:100%;font-size:.8rem;border-collapse:collapse">
+      <tr style="color:#94a3b8;text-align:left"><th>Orden</th><th>Cliente</th><th>Tokens mes</th><th>Msjs mes</th><th>Recargas</th><th>Vence</th></tr>
+      ${rows.map(l => `<tr style="border-top:1px solid #334155"><td>${esc(l.order_number)}</td><td>${esc(l.customer_name || '')}</td><td>${nf(l.month_total)}</td><td>${nf(l.month_messages)}</td>
+        <td>${nf(Math.max(0, l.bonus_total - l.bonus_used))} de ${nf(l.bonus_total)}</td><td>${new Date(l.expires_at).toLocaleDateString('es-CL')}</td></tr>`).join('')}
+      </table></div>` : '<p class="settings-help" style="margin:10px 0 0">Aún no hay licencias activadas.</p>';
+  }
+  async function loadAsesor() {
+    try {
+      const res = await apiFetch('/api/admin/asesor');
+      if (res.ok) setAsesorUI(await res.json());
+    } catch {}
+  }
+  window.saveAsesor = async function(e) {
+    e.preventDefault();
+    const body = {};
+    for (const [id, k] of Object.entries(AI_FIELDS)) body[k] = k === 'ai_model' ? $(id).value.trim() : parseInt($(id).value);
+    const btn = $('ai-submit'); btn.disabled = true; btn.textContent = 'Guardando…';
+    try {
+      const res = await apiFetch('/api/admin/asesor', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const d = await res.json();
+      if (res.ok) { setAsesorUI(d); toast('Asesor IA guardado'); } else toast(d.error || 'Error al guardar', true);
+    } catch { toast('Error de conexión', true); }
+    btn.disabled = false; btn.textContent = 'Guardar';
+    return false;
+  };
+
   // ── Digital products (file upload) ───────────────────────────────
 
   let digitalSlugs = {};  // slug -> uploaded (for the order detail download button)
@@ -628,6 +691,7 @@ tr:hover td{background:rgba(15,23,42,.3)}
         <div class="digital-row" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #334155">
           <div>
             <strong>${esc(f.name)}</strong><br>
+            ${f.shared_with ? `<small style="color:#94a3b8">Usa el mismo archivo que «${esc(f.shared_with)}»</small><br>` : ''}
             <small style="color:${f.uploaded ? '#4ade80' : '#fbbf24'}">${f.uploaded
               ? `Archivo cargado · ${(f.size / 1048576).toFixed(2)} MB · ${new Date(f.updated_at).toLocaleString('es-CL')}`
               : 'Falta subir el archivo: las compras no podrán descargarse'}</small>
