@@ -738,6 +738,11 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Papel Mural',
     filename: 'Pack-Papel-Mural-Ferreteria-Ukra.zip',
   },
+  'pack-galpon-metalico-configurador-3d': {
+    name: 'Pack Galpón Metálico 3D',
+    filename: 'Pack-Galpon-Metalico-3D-Ferreteria-Ukra.zip',
+    fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
+  },
 };
 const FILE_CHUNK = 90 * 1024; // keeps each statement under D1's 100 KB limit
 const MAX_FILE = 20 * 1024 * 1024;
@@ -3822,6 +3827,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-PAPEL-MURAL',
+  },
+  {
+    slug: 'pack-galpon-metalico-configurador-3d',
+    name: 'Pack Galpón Metálico 3D: Configurador Interactivo con Reguladores de Medidas, Vistas, Cantidades y Exportación a PDF + Guía de Uso',
+    price: 19990,
+    image: '/producto/pack-galpon-metalico-configurador-3d.webp',
+    category: 'Construcción',
+    status: 'available',
+    sku: 'PACK-GALPON-3D',
   },
   {
     slug: 'llave-de-paso-1-2-so-bronce-stretto',
@@ -7042,7 +7056,7 @@ async function getDigitalPriceInfo(env) {
 }
 
 async function applyDigitalPrice(env, price) {
-  const slugs = Object.keys(DIGITAL_PRODUCTS);
+  const slugs = Object.keys(DIGITAL_PRODUCTS).filter((s) => !DIGITAL_PRODUCTS[s].fixedPrice);
   const stmts = [env.DB.prepare(
     `INSERT INTO settings (key, value) VALUES ('digital_price', ?)
      ON CONFLICT(key) DO UPDATE SET value = excluded.value`
@@ -7179,7 +7193,7 @@ async function ensureSchema(env) {
   ];
   for (const p of SEED_PRODUCTS) {
     // A new digital product starts at the general digital price, if one is set.
-    stmts.push(isDigital(p.slug)
+    stmts.push(isDigital(p.slug) && !DIGITAL_PRODUCTS[p.slug]?.fixedPrice
       ? env.DB.prepare(
         `INSERT OR IGNORE INTO products (slug, name, price, image, category, status, sku)
          VALUES (?, ?, COALESCE((SELECT CAST(value AS INTEGER) FROM settings WHERE key = 'digital_price'), ?), ?, ?, ?, ?)`
