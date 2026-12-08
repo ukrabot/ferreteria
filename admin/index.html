@@ -273,7 +273,8 @@ tr:hover td{background:rgba(15,23,42,.3)}
         <button type="button" id="ai-test" style="display:block;width:100%;margin:0 0 14px;padding:12px;border:0;border-radius:999px;background:#2563EB;color:#fff;font:inherit;font-weight:700;cursor:pointer" onclick="openAsesorTest()" disabled>🧪 Probar asesor</button>
         <p class="settings-help" style="margin-top:-6px">Abre el asesor con una licencia de prueba (sin comprar). Usa la cuota y el límite diario de arriba y gasta créditos reales de OpenRouter.</p>
         <form class="add-form" onsubmit="return saveAsesor(event)">
-          <div><label for="ai-model">Modelo de OpenRouter</label><input id="ai-model" required placeholder="deepseek/deepseek-v4.1-flash"></div>
+          <div><label for="ai-model">Modelo de OpenRouter (chat)</label><input id="ai-model" required placeholder="deepseek/deepseek-v4.1-flash"></div>
+          <div><label for="ai-model-vision">Modelo para mensajes con fotos (cotizaciones y planos)</label><input id="ai-model-vision" placeholder="anthropic/claude-haiku-5.5 · vacío = el mismo del chat"></div>
           <div class="row2">
             <div><label for="ai-monthly">Tokens incluidos por mes</label><input id="ai-monthly" type="number" min="10000" step="10000" required></div>
             <div><label for="ai-daily">Mensajes por día</label><input id="ai-daily" type="number" min="1" step="1" required></div>
@@ -642,7 +643,7 @@ tr:hover td{background:rgba(15,23,42,.3)}
 
   // ── Asesor IA de Galpones ─────────────────────────────────────────
 
-  const AI_FIELDS = { 'ai-model': 'ai_model', 'ai-monthly': 'ai_monthly_tokens', 'ai-daily': 'ai_daily_messages', 'ai-months': 'ai_months',
+  const AI_FIELDS = { 'ai-model': 'ai_model', 'ai-model-vision': 'ai_model_vision', 'ai-monthly': 'ai_monthly_tokens', 'ai-daily': 'ai_daily_messages', 'ai-months': 'ai_months',
     'ai-r1-tokens': 'ai_r1_tokens', 'ai-r1-price': 'ai_r1_price', 'ai-r2-tokens': 'ai_r2_tokens', 'ai-r2-price': 'ai_r2_price' };
   const nf = n => Number(n || 0).toLocaleString('es-CL');
   let asesorTestLink = null;
@@ -651,7 +652,7 @@ tr:hover td{background:rgba(15,23,42,.3)}
     asesorTestLink = d.test_link; $('ai-test').disabled = !d.test_link || !d.openrouter;
     for (const [id, k] of Object.entries(AI_FIELDS)) $(id).value = d.config[k];
     $('ai-status').innerHTML = d.openrouter
-      ? `✅ Clave de OpenRouter configurada. Modelo: <strong>${esc(d.config.ai_model)}</strong>.`
+      ? `✅ Clave de OpenRouter configurada. Chat: <strong>${esc(d.config.ai_model)}</strong> · Fotos: <strong>${esc(d.config.ai_model_vision || d.config.ai_model)}</strong>.`
       : '❌ Falta la clave: en Cloudflare agrega el secreto <strong>OPENROUTER_API_KEY</strong> (Workers → ferreteria → Settings → Variables and Secrets). Sin ella el asesor no responde.';
     const rows = d.licenses || [];
     $('ai-licenses').innerHTML = rows.length ? `<p class="settings-help" style="margin:10px 0 6px">Licencias (uso de ${esc(d.month)})</p>
@@ -670,7 +671,7 @@ tr:hover td{background:rgba(15,23,42,.3)}
   window.saveAsesor = async function(e) {
     e.preventDefault();
     const body = {};
-    for (const [id, k] of Object.entries(AI_FIELDS)) body[k] = k === 'ai_model' ? $(id).value.trim() : parseInt($(id).value);
+    for (const [id, k] of Object.entries(AI_FIELDS)) body[k] = /^ai_model/.test(k) ? $(id).value.trim() : parseInt($(id).value);
     const btn = $('ai-submit'); btn.disabled = true; btn.textContent = 'Guardando…';
     try {
       const res = await apiFetch('/api/admin/asesor', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });

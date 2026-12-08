@@ -1774,6 +1774,7 @@ const isRecharge = slug => typeof slug === 'string' && slug.startsWith('recarga-
 const OPENROUTER_API = 'https://openrouter.ai/api/v1';
 const ASESOR_DEFAULTS = {
   ai_model: 'deepseek/deepseek-v4.1-flash',
+  ai_model_vision: 'anthropic/claude-haiku-5.5', // mensajes con fotos (lee mejor tablas y números)
   ai_monthly_tokens: 2000000,
   ai_daily_messages: 40,
   ai_months: 12,
@@ -1791,7 +1792,7 @@ async function getAsesorConfig(env) {
     const rows = await env.DB.prepare(`SELECT key, value FROM settings WHERE key LIKE 'ai\\_%' ESCAPE '\\'`).all();
     for (const r of rows.results || []) {
       if (!(r.key in cfg)) continue;
-      if (r.key === 'ai_model') cfg.ai_model = r.value;
+      if (r.key === 'ai_model' || r.key === 'ai_model_vision') cfg[r.key] = r.value;
       else { const n = parseInt(r.value); if (!isNaN(n)) cfg[r.key] = n; }
     }
   } catch {}
@@ -1955,7 +1956,13 @@ Cómo trabajas:
 - No inventes precios de mercado. El costo solo se muestra si el cliente ingresa su propio precio por m² (precioM2) o si viene en sus cotizaciones.
 - Para mostrar algo en el modelo usa cambiar_vista.
 - Cuando el cliente lo pida, o cuando el diseño esté definido, usa preparar_solicitud para armar la solicitud de cotización: alcance que debe cotizar la maestranza, qué exigir por escrito y preguntas para el ingeniero calculista y la DOM.
-- Si el cliente sube fotos o texto de cotizaciones, léelas con cuidado y usa comparar_cotizaciones: para cada proveedor anota el total, si incluye IVA, qué incluye, qué falta respecto del diseño del configurador (fundaciones, radier, montaje, pintura anticorrosiva, canaletas y bajadas, portones, flete, cálculo estructural, permiso), plazo y validez. No supongas lo que no está escrito: márcalo como "no indica". Recomienda pedir aclaraciones antes de elegir por precio.
+- Si el cliente sube fotos o texto de cotizaciones, léelas con cuidado y usa comparar_cotizaciones (una entrada por cotización; nunca agregues el diseño del configurador como si fuera una cotización):
+  - Lee las tablas fila por fila y no mezcles columnas: cantidad, unidad, precio unitario, UF y total son columnas distintas. Si un número no se lee bien, escribe "no se lee" en vez de adivinarlo.
+  - Copia los montos exactamente como están escritos: neto, IVA y total. Comprueba que neto + IVA = total; si no cuadra, dilo.
+  - Anota la fecha de la cotización y, si es de otra obra o de otro año, adviértelo: no sirve como precio actual de este galpón.
+  - Superficie: solo si la cotización la escribe; no la deduzcas del diseño.
+  - En "falta" revisa siempre esta lista contra lo escrito: fundaciones, radier, estructura, cubierta, cerramiento de muros, canaletas y bajadas, portones, pintura anticorrosiva, montaje, flete, cálculo estructural firmado, permiso de la DOM, plazo, validez y garantía. Anota también las partidas con precio en $0 o en blanco.
+  - No supongas lo que no está escrito: márcalo como "no indica". Recomienda pedir aclaraciones antes de elegir por precio.
 
 Límites (obligatorios):
 - No haces diseño ni cálculo estructural: no eliges perfiles, espesores, pernos, soldaduras ni fundaciones. Todo galpón requiere cálculo estructural firmado por un ingeniero civil y permiso de edificación de la Dirección de Obras Municipales (DOM). Recuérdalo cuando hables de estructura o fundaciones.
@@ -2017,9 +2024,13 @@ const ASESOR_TOOLS = [
     parameters: { type: 'object', additionalProperties: false, required: ['cotizaciones'], properties: {
       cotizaciones: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['proveedor'], properties: {
         proveedor: { type: 'string' },
-        total: { type: 'number', description: 'Total en pesos tal como aparece (0 si no indica)' },
+        obra: { type: 'string', description: 'Nombre de la obra o proyecto que indica la cotización' },
+        fecha: { type: 'string', description: 'Fecha de la cotización (o "no indica")' },
+        neto: { type: 'number', description: 'Monto neto exactamente como aparece (0 si no indica)' },
+        iva_monto: { type: 'number', description: 'Monto del IVA exactamente como aparece (0 si no indica)' },
+        total: { type: 'number', description: 'Total en pesos exactamente como aparece (0 si no indica)' },
         iva: { type: 'string', enum: ['incluido', 'más IVA', 'no indica'] },
-        superficie_m2: { type: 'number', description: 'Superficie cotizada en m², si la indica' },
+        superficie_m2: { type: 'number', description: 'Superficie en m² solo si la cotización la escribe (0 si no)' },
         incluye: { type: 'array', items: { type: 'string' } },
         falta: { type: 'array', items: { type: 'string' }, description: 'Lo que falta respecto del diseño o no indica' },
         plazo: { type: 'string' },
@@ -2120,8 +2131,11 @@ async function handleAsesorChat(request, env) {
   }
 
   const base = env.OPENROUTER_BASE_URL || OPENROUTER_API;
+  // Con fotos se usa el modelo de visión (lee mejor tablas y montos); el resto, el modelo de chat.
+  const hasImages = messages.some(m => Array.isArray(m.content) && m.content.some(p => p.type === 'image_url'));
+  const model = hasImages && cfg.ai_model_vision ? cfg.ai_model_vision : cfg.ai_model;
   const payload = {
-    model: cfg.ai_model,
+    model,
     messages: [{ role: 'system', content: ASESOR_SYSTEM + (estado ? `\n\nEstado actual del configurador (JSON):\n${estado}` : '') }, ...messages],
     tools: ASESOR_TOOLS,
     tool_choice: 'auto',
@@ -2164,7 +2178,7 @@ async function handleAsesorChat(request, env) {
     .map(t => ({ id: String(t.id || randomToken(6)).slice(0, 100), type: 'function', function: { name: t.function.name, arguments: String(t.function.arguments || '{}') } }));
   return json({
     message: { role: 'assistant', content: typeof msg.content === 'string' ? msg.content : '', ...(toolCalls.length ? { tool_calls: toolCalls } : {}) },
-    tokens,
+    tokens, modelo: model,
     cuota: await asesorQuota(env, auth.lic, cfg),
   });
 }
@@ -2221,10 +2235,12 @@ async function handleAdminAsesor(request, env) {
     const stmts = [];
     const put = (k, v) => stmts.push(env.DB.prepare(
       `INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).bind(k, String(v)));
-    if (data.ai_model !== undefined) {
-      const m = String(data.ai_model).trim();
+    for (const k of ['ai_model', 'ai_model_vision']) {
+      if (data[k] === undefined) continue;
+      const m = String(data[k]).trim();
+      if (k === 'ai_model_vision' && m === '') { put(k, ''); continue; } // vacío = usa el modelo de chat
       if (!/^[a-z0-9._-]+\/[a-z0-9._:-]+$/i.test(m) || m.length > 120) return err('Modelo inválido: usa el formato proveedor/modelo de OpenRouter');
-      put('ai_model', m);
+      put(k, m);
     }
     for (const [k, [lo, hi]] of Object.entries(ASESOR_LIMITS)) {
       if (data[k] === undefined) continue;
