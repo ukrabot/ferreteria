@@ -749,6 +749,11 @@ const DIGITAL_PRODUCTS = {
     fixedPrice: true,
     fileFrom: 'pack-galpon-metalico-configurador-3d', // entrega el mismo .zip del Pack 3D (se sube una sola vez)
   },
+  'pack-tablero-electrico-configurador-3d': {
+    name: 'Pack Tablero Eléctrico 3D',
+    filename: 'Pack-Tablero-Electrico-3D-Ferreteria-Ukra.zip',
+    fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
+  },
   // No se vende por separado: solo guarda el .zip que descarga la Implementación instalada.
   'asesor-ia-galpones-codigo-servidor-propio': {
     name: 'Código del Asesor IA (archivo de la Implementación instalada)',
@@ -4457,6 +4462,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'ASESOR-GALPON-IMPL',
+  },
+  {
+    slug: 'pack-tablero-electrico-configurador-3d',
+    name: 'Pack Tablero Eléctrico 3D: Configurador Interactivo de Tablero Domiciliario con Reguladores, Revisión según RIC, Unilineal y Lista de Materiales + Guía de Uso',
+    price: 19990,
+    image: '/producto/pack-tablero-electrico-configurador-3d.webp',
+    category: 'Material Eléctrico',
+    status: 'available',
+    sku: 'PACK-TABLERO-3D',
   },
   {
     slug: 'llave-de-paso-1-2-so-bronce-stretto',
