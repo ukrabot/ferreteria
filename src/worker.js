@@ -749,10 +749,12 @@ const DIGITAL_PRODUCTS = {
     fixedPrice: true,
     fileFrom: 'pack-galpon-metalico-configurador-3d', // entrega el mismo .zip del Pack 3D (se sube una sola vez)
   },
+  // No se vende por separado: solo guarda el .zip que descarga la Implementación instalada.
   'asesor-ia-galpones-codigo-servidor-propio': {
-    name: 'Asesor IA de Galpones: código para tu servidor',
+    name: 'Código del Asesor IA (archivo de la Implementación instalada)',
     filename: 'Asesor-IA-Galpones-Codigo-Servidor-Ferreteria-Ukra.zip',
     fixedPrice: true,
+    noVenta: true,
   },
   'asesor-ia-galpones-implementacion-instalada': {
     name: 'Asesor IA de Galpones: implementación instalada',
@@ -1376,6 +1378,7 @@ async function handleCheckout(request, env) {
   const validatedItems = [];
   let total = 0;
   for (const item of items) {
+    if (DIGITAL_PRODUCTS[item.slug]?.noVenta) return err('Este producto ya no está a la venta');
     const dbProduct = await env.DB.prepare(
       `SELECT slug, name, price, status FROM products WHERE slug = ?`
     ).bind(item.slug).first();
@@ -4445,15 +4448,6 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-GALPON-3D-IA',
-  },
-  {
-    slug: 'asesor-ia-galpones-codigo-servidor-propio',
-    name: 'Asesor IA de Galpones: Código para tu Servidor (Cloudflare + OpenRouter) con tu Marca, Guía de Instalación y Modelos Probados',
-    price: 199990,
-    image: '/producto/asesor-ia-galpones-codigo-servidor-propio.webp',
-    category: 'Construcción',
-    status: 'available',
-    sku: 'ASESOR-GALPON-CODIGO',
   },
   {
     slug: 'asesor-ia-galpones-implementacion-instalada',
@@ -7786,6 +7780,7 @@ const PRODUCT_REDIRECTS = {
 
 // Productos retirados del catálogo: se borran también de la base de datos.
 const RETIRED_PRODUCTS = [
+  'asesor-ia-galpones-codigo-servidor-propio', // solo se vende la Implementación instalada
   'interruptor-automatico-40-a-curva-c-6ka-legrand',
   'interruptor-automatico-6-a-curva-c-6ka-bticino',
   'interruptor-triple-9-32-s17-sinthesi-blanco-sinthesi',
