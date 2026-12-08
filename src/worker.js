@@ -2070,6 +2070,7 @@ function asesorCleanMessages(list) {
       const msg = { role: 'assistant', content: typeof m.content === 'string' ? m.content.slice(0, 8000) : '' };
       chars += msg.content.length;
       if (Array.isArray(m.tool_calls) && m.tool_calls.length) {
+        if (!msg.content) msg.content = null; // algunos modelos (Claude) rechazan texto vacío
         if (m.tool_calls.length > 6) return null;
         msg.tool_calls = [];
         for (const t of m.tool_calls) {
@@ -2133,7 +2134,7 @@ async function handleAsesorChat(request, env) {
   const base = env.OPENROUTER_BASE_URL || OPENROUTER_API;
   // Con fotos se usa el modelo de visión (lee mejor tablas y montos); el resto, el modelo de chat.
   const hasImages = messages.some(m => Array.isArray(m.content) && m.content.some(p => p.type === 'image_url'));
-  const model = hasImages && cfg.ai_model_vision ? cfg.ai_model_vision : cfg.ai_model;
+  let model = hasImages && cfg.ai_model_vision ? cfg.ai_model_vision : cfg.ai_model;
   const payload = {
     model,
     messages: [{ role: 'system', content: ASESOR_SYSTEM + (estado ? `\n\nEstado actual del configurador (JSON):\n${estado}` : '') }, ...messages],
@@ -2143,28 +2144,46 @@ async function handleAsesorChat(request, env) {
     max_tokens: 2000,
     provider: { require_parameters: true, data_collection: 'deny' },
   };
-  let data;
-  try {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 90000);
-    const res = await fetch(`${base}/chat/completions`, {
-      method: 'POST', signal: ctrl.signal,
-      headers: {
-        Authorization: `Bearer ${env.OPENROUTER_API_KEY}`, 'Content-Type': 'application/json',
-        'HTTP-Referer': env.SITE_URL || 'https://www.ferreteriaukra.cl', 'X-Title': 'Ferreteria Ukra - Asesor IA de Galpones',
-      },
-      body: JSON.stringify(payload),
-    }).finally(() => clearTimeout(t));
-    const text = await res.text();
-    if (!res.ok) {
-      console.error('OpenRouter error:', res.status, text.substring(0, 300));
-      return err('El asesor no pudo responder en este momento. Intenta de nuevo en un minuto.', 502);
+  const callModel = async (mdl) => {
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 60000);
+      const res = await fetch(`${base}/chat/completions`, {
+        method: 'POST', signal: ctrl.signal,
+        headers: {
+          Authorization: `Bearer ${env.OPENROUTER_API_KEY}`, 'Content-Type': 'application/json',
+          'HTTP-Referer': env.SITE_URL || 'https://www.ferreteriaukra.cl', 'X-Title': 'Ferreteria Ukra - Asesor IA de Galpones',
+        },
+        body: JSON.stringify({ ...payload, model: mdl }),
+      }).finally(() => clearTimeout(t));
+      const text = await res.text();
+      if (!res.ok) return { error: `HTTP ${res.status}: ${text.substring(0, 400)}`, status: 502 };
+      const d = JSON.parse(text);
+      if (!d?.choices?.[0]?.message) return { error: `Sin respuesta: ${text.substring(0, 400)}`, status: 502 };
+      return { data: d };
+    } catch (e) {
+      return { error: `Fetch: ${String(e?.message || e).substring(0, 200)}`, status: 504 };
     }
-    data = JSON.parse(text);
-  } catch (e) {
-    console.error('OpenRouter fetch error:', e);
-    return err('El asesor tardó demasiado en responder. Intenta de nuevo.', 504);
+  };
+  // Guarda el último error para verlo en /admin/ (sin datos del cliente).
+  const logErr = (mdl, e) => {
+    console.error('OpenRouter error:', mdl, e);
+    return env.DB.prepare(`INSERT INTO settings (key, value) VALUES ('ai_last_error', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`)
+      .bind(JSON.stringify({ at: new Date().toISOString(), model: mdl, error: e })).run().catch(() => {});
+  };
+  let r = await callModel(model);
+  if (r.error) {
+    await logErr(model, r.error);
+    if (model !== cfg.ai_model) { // si falla el modelo de fotos, responde el de chat
+      model = cfg.ai_model;
+      r = await callModel(model);
+      if (r.error) await logErr(model, r.error);
+    }
   }
+  if (r.error) {
+    return err(r.status === 504 ? 'El asesor tardó demasiado en responder. Intenta de nuevo.' : 'El asesor no pudo responder en este momento. Intenta de nuevo en un minuto.', r.status);
+  }
+  const data = r.data;
   const msg = data?.choices?.[0]?.message;
   if (!msg) {
     console.error('OpenRouter sin respuesta:', JSON.stringify(data).substring(0, 300));
@@ -2262,7 +2281,9 @@ async function handleAdminAsesor(request, env) {
      ORDER BY COALESCE(l.last_used_at, l.started_at) DESC LIMIT 100`
   ).bind(month).all();
   const test_link = env.ADMIN_PASSWORD ? `/asesor-ia-galpones/#o=${ASESOR_TEST_ORDER}&t=${await asesorTestToken(env)}` : null;
-  return json({ config: cfg, defaults: ASESOR_DEFAULTS, openrouter: !!env.OPENROUTER_API_KEY, month, licenses: rows.results || [], test_link });
+  let last_error = null;
+  try { const le = await env.DB.prepare(`SELECT value FROM settings WHERE key = 'ai_last_error'`).first(); if (le) last_error = JSON.parse(le.value); } catch {}
+  return json({ config: cfg, defaults: ASESOR_DEFAULTS, openrouter: !!env.OPENROUTER_API_KEY, month, licenses: rows.results || [], test_link, last_error });
 }
 
 // ── Admin auth check ─────────────────────────────────────────────────

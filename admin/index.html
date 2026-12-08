@@ -654,6 +654,7 @@ tr:hover td{background:rgba(15,23,42,.3)}
     $('ai-status').innerHTML = d.openrouter
       ? `✅ Clave de OpenRouter configurada. Chat: <strong>${esc(d.config.ai_model)}</strong> · Fotos: <strong>${esc(d.config.ai_model_vision || d.config.ai_model)}</strong>.`
       : '❌ Falta la clave: en Cloudflare agrega el secreto <strong>OPENROUTER_API_KEY</strong> (Workers → ferreteria → Settings → Variables and Secrets). Sin ella el asesor no responde.';
+    if (d.last_error) $('ai-status').innerHTML += `<div style="margin-top:8px;color:#fbbf24;font-size:.8rem;word-break:break-word">Último error de OpenRouter (${new Date(d.last_error.at).toLocaleString('es-CL')}, ${esc(d.last_error.model)}): ${esc(d.last_error.error)}</div>`;
     const rows = d.licenses || [];
     $('ai-licenses').innerHTML = rows.length ? `<p class="settings-help" style="margin:10px 0 6px">Licencias (uso de ${esc(d.month)})</p>
       <div style="overflow-x:auto"><table style="width:100%;font-size:.8rem;border-collapse:collapse">
