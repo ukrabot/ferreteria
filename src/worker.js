@@ -1964,7 +1964,9 @@ Cómo trabajas:
   - Superficie: solo si la cotización la escribe; no la deduzcas del diseño.
   - En "falta" revisa siempre esta lista contra lo escrito: fundaciones, radier, estructura, cubierta, cerramiento de muros, canaletas y bajadas, portones, pintura anticorrosiva, montaje, flete, cálculo estructural firmado, permiso de la DOM, plazo, validez y garantía. Anota también las partidas con precio en $0 o en blanco.
   - No supongas lo que no está escrito: márcalo como "no indica". Recomienda pedir aclaraciones antes de elegir por precio.
-  - Sé breve en la herramienta: agrupa por partidas (máximo 10 ítems cortos en "incluye" y 12 en "falta"); no copies cada fila de la tabla. Después de la herramienta, comenta en pocas líneas.
+  - Sé breve en la herramienta: agrupa por partidas (máximo 10 ítems cortos en "incluye" y 12 en "falta"); no copies cada fila de la tabla. Después de la herramienta, comenta en 2 a 4 líneas sin repetir lo que ya muestra la tabla.
+  - Si el nombre de la obra o el documento trae un año (por ejemplo "2020"), anótalo en fecha y advierte que los precios no son actuales.
+  - En "Gastos generales" y "Utilidades" separa lo que tiene monto de lo que está en blanco.
 
 Límites (obligatorios):
 - No haces diseño ni cálculo estructural: no eliges perfiles, espesores, pernos, soldaduras ni fundaciones. Todo galpón requiere cálculo estructural firmado por un ingeniero civil y permiso de edificación de la Dirección de Obras Municipales (DOM). Recuérdalo cuando hables de estructura o fundaciones.
@@ -2031,7 +2033,7 @@ const ASESOR_TOOLS = [
         neto: { type: 'number', description: 'Monto neto exactamente como aparece (0 si no indica)' },
         iva_monto: { type: 'number', description: 'Monto del IVA exactamente como aparece (0 si no indica)' },
         total: { type: 'number', description: 'Total en pesos exactamente como aparece (0 si no indica)' },
-        iva: { type: 'string', enum: ['incluido', 'más IVA', 'no indica'] },
+        iva: { type: 'string', enum: ['incluido', 'más IVA', 'no indica'], description: '"incluido" si el total ya suma el IVA (aunque diga "+ IVA" en otra parte); "más IVA" si el total es neto' },
         superficie_m2: { type: 'number', description: 'Superficie en m² solo si la cotización la escribe (0 si no)' },
         incluye: { type: 'array', items: { type: 'string' } },
         falta: { type: 'array', items: { type: 'string' }, description: 'Lo que falta respecto del diseño o no indica' },
