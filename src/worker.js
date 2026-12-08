@@ -1963,6 +1963,7 @@ Cómo trabajas:
   - Superficie: solo si la cotización la escribe; no la deduzcas del diseño.
   - En "falta" revisa siempre esta lista contra lo escrito: fundaciones, radier, estructura, cubierta, cerramiento de muros, canaletas y bajadas, portones, pintura anticorrosiva, montaje, flete, cálculo estructural firmado, permiso de la DOM, plazo, validez y garantía. Anota también las partidas con precio en $0 o en blanco.
   - No supongas lo que no está escrito: márcalo como "no indica". Recomienda pedir aclaraciones antes de elegir por precio.
+  - Sé breve en la herramienta: agrupa por partidas (máximo 10 ítems cortos en "incluye" y 12 en "falta"); no copies cada fila de la tabla. Después de la herramienta, comenta en pocas líneas.
 
 Límites (obligatorios):
 - No haces diseño ni cálculo estructural: no eliges perfiles, espesores, pernos, soldaduras ni fundaciones. Todo galpón requiere cálculo estructural firmado por un ingeniero civil y permiso de edificación de la Dirección de Obras Municipales (DOM). Recuérdalo cuando hables de estructura o fundaciones.
@@ -2105,6 +2106,7 @@ async function handleAsesorEstado(request, env) {
   return json({
     ok: true,
     nombre: String(auth.row.customer_name || '').split(' ')[0],
+    prueba: !!auth.row.test,
     activo: !!env.OPENROUTER_API_KEY,
     cuota: q,
     recargas: asesorRecargas(cfg),
@@ -2141,13 +2143,13 @@ async function handleAsesorChat(request, env) {
     tools: ASESOR_TOOLS,
     tool_choice: 'auto',
     temperature: 0.3,
-    max_tokens: 2000,
+    max_tokens: 4000,
     provider: { require_parameters: true, data_collection: 'deny' },
   };
   const callModel = async (mdl) => {
     try {
       const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 60000);
+      const t = setTimeout(() => ctrl.abort(), 45000); // 2 intentos caben en el límite de ~100 s de Cloudflare
       const res = await fetch(`${base}/chat/completions`, {
         method: 'POST', signal: ctrl.signal,
         headers: {
@@ -2159,7 +2161,14 @@ async function handleAsesorChat(request, env) {
       const text = await res.text();
       if (!res.ok) return { error: `HTTP ${res.status}: ${text.substring(0, 400)}`, status: 502 };
       const d = JSON.parse(text);
-      if (!d?.choices?.[0]?.message) return { error: `Sin respuesta: ${text.substring(0, 400)}`, status: 502 };
+      const ch = d?.choices?.[0], m = ch?.message;
+      if (!m) return { error: `Sin respuesta: ${text.substring(0, 400)}`, status: 502 };
+      if (Array.isArray(m.content)) m.content = m.content.map(p => (typeof p === 'string' ? p : p?.text || '')).join('');
+      const hasTools = (m.tool_calls || []).some(t => ASESOR_TOOL_NAMES.has(t?.function?.name));
+      if (!String(m.content || '').trim() && !hasTools) {
+        // Respuesta vacía (p. ej. se le acabaron los tokens pensando): se trata como error para probar otro modelo.
+        return { error: `Respuesta vacía: finish_reason=${ch.finish_reason || '?'} native=${ch.native_finish_reason || '?'} usage=${JSON.stringify(d.usage || {})} tools=${JSON.stringify((m.tool_calls || []).map(t => t?.function?.name))}`, status: 502, usage: d.usage };
+      }
       return { data: d };
     } catch (e) {
       return { error: `Fetch: ${String(e?.message || e).substring(0, 200)}`, status: 504 };
@@ -2195,8 +2204,19 @@ async function handleAsesorChat(request, env) {
   await asesorRecordUsage(env, auth.lic.order_number, q, tokens, newMsg);
   const toolCalls = (msg.tool_calls || []).filter(t => ASESOR_TOOL_NAMES.has(t?.function?.name)).slice(0, 6)
     .map(t => ({ id: String(t.id || randomToken(6)).slice(0, 100), type: 'function', function: { name: t.function.name, arguments: String(t.function.arguments || '{}') } }));
+  // Algunos proveedores devuelven el texto como lista de partes.
+  const content = typeof msg.content === 'string' ? msg.content
+    : Array.isArray(msg.content) ? msg.content.map(p => (typeof p === 'string' ? p : p?.text || '')).join('') : '';
+  const finish = data.choices[0].finish_reason || data.choices[0].native_finish_reason || '';
+  if (!content.trim() && !toolCalls.length) {
+    await logErr(model, `Respuesta vacía (finish_reason: ${finish || 'no indica'}; tool_calls recibidas: ${(msg.tool_calls || []).map(t => t?.function?.name).join(', ') || 'ninguna'}): ${JSON.stringify(data.choices[0]).substring(0, 300)}`);
+    return json({ error: finish === 'length'
+      ? 'La respuesta salió demasiado larga y se cortó. Pídemelo por partes (por ejemplo: primero el total y lo que incluye; después lo que falta).'
+      : 'El asesor no devolvió respuesta. Intenta de nuevo; si se repite, empieza una conversación nueva.', cuota: await asesorQuota(env, auth.lic, cfg) }, 502);
+  }
+  if (finish === 'length') await logErr(model, 'Respuesta cortada por largo (max_tokens).');
   return json({
-    message: { role: 'assistant', content: typeof msg.content === 'string' ? msg.content : '', ...(toolCalls.length ? { tool_calls: toolCalls } : {}) },
+    message: { role: 'assistant', content, ...(toolCalls.length ? { tool_calls: toolCalls } : {}) },
     tokens, modelo: model,
     cuota: await asesorQuota(env, auth.lic, cfg),
   });
