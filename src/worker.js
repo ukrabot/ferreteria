@@ -749,6 +749,18 @@ const DIGITAL_PRODUCTS = {
     fixedPrice: true,
     fileFrom: 'pack-galpon-metalico-configurador-3d', // entrega el mismo .zip del Pack 3D (se sube una sola vez)
   },
+  'asesor-ia-galpones-codigo-servidor-propio': {
+    name: 'Asesor IA de Galpones: código para tu servidor',
+    filename: 'Asesor-IA-Galpones-Codigo-Servidor-Ferreteria-Ukra.zip',
+    fixedPrice: true,
+  },
+  'asesor-ia-galpones-implementacion-instalada': {
+    name: 'Asesor IA de Galpones: implementación instalada',
+    filename: 'Asesor-IA-Galpones-Codigo-Servidor-Ferreteria-Ukra.zip',
+    fixedPrice: true,
+    fileFrom: 'asesor-ia-galpones-codigo-servidor-propio', // incluye el código; la instalación se coordina por WhatsApp
+    servicio: true,
+  },
 };
 const FILE_CHUNK = 90 * 1024; // keeps each statement under D1's 100 KB limit
 const MAX_FILE = 20 * 1024 * 1024;
@@ -1671,6 +1683,7 @@ async function handleOrderStatus(request, env, url) {
     has_physical: products.some(p => p.slug !== 'envio' && !isDigital(p.slug) && !isRecharge(p.slug)),
     asesor: products.some(p => p.slug === ASESOR_SLUG),
     recarga: products.some(p => isRecharge(p.slug)),
+    servicio: products.some(p => DIGITAL_PRODUCTS[p.slug]?.servicio),
     products,
     total: row.total,
     status: row.status,
@@ -4432,6 +4445,24 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-GALPON-3D-IA',
+  },
+  {
+    slug: 'asesor-ia-galpones-codigo-servidor-propio',
+    name: 'Asesor IA de Galpones: Código para tu Servidor (Cloudflare + OpenRouter) con tu Marca, Guía de Instalación y Modelos Probados',
+    price: 199990,
+    image: '/producto/asesor-ia-galpones-codigo-servidor-propio.webp',
+    category: 'Construcción',
+    status: 'available',
+    sku: 'ASESOR-GALPON-CODIGO',
+  },
+  {
+    slug: 'asesor-ia-galpones-implementacion-instalada',
+    name: 'Asesor IA de Galpones: Implementación Instalada en tu Cloudflare con tu Marca y 1 Hora de Capacitación (incluye el código)',
+    price: 449990,
+    image: '/producto/asesor-ia-galpones-implementacion-instalada.webp',
+    category: 'Construcción',
+    status: 'available',
+    sku: 'ASESOR-GALPON-IMPL',
   },
   {
     slug: 'llave-de-paso-1-2-so-bronce-stretto',
