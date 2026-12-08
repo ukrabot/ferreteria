@@ -270,6 +270,8 @@ tr:hover td{background:rgba(15,23,42,.3)}
         <h2>Asesor IA de Galpones</h2>
         <p class="settings-help">Límites de uso de quienes compran el Pack Galpón 3D + Asesor IA, el modelo de OpenRouter y las recargas que pueden comprar con Flow o Mercado Pago. Los cambios se aplican en el siguiente mensaje.</p>
         <div class="settings-preview" id="ai-status">Cargando…</div>
+        <button type="button" id="ai-test" style="display:block;width:100%;margin:0 0 14px;padding:12px;border:0;border-radius:999px;background:#2563EB;color:#fff;font:inherit;font-weight:700;cursor:pointer" onclick="openAsesorTest()" disabled>🧪 Probar asesor</button>
+        <p class="settings-help" style="margin-top:-6px">Abre el asesor con una licencia de prueba (sin comprar). Usa la cuota y el límite diario de arriba y gasta créditos reales de OpenRouter.</p>
         <form class="add-form" onsubmit="return saveAsesor(event)">
           <div><label for="ai-model">Modelo de OpenRouter</label><input id="ai-model" required placeholder="deepseek/deepseek-v4.1-flash"></div>
           <div class="row2">
@@ -643,7 +645,10 @@ tr:hover td{background:rgba(15,23,42,.3)}
   const AI_FIELDS = { 'ai-model': 'ai_model', 'ai-monthly': 'ai_monthly_tokens', 'ai-daily': 'ai_daily_messages', 'ai-months': 'ai_months',
     'ai-r1-tokens': 'ai_r1_tokens', 'ai-r1-price': 'ai_r1_price', 'ai-r2-tokens': 'ai_r2_tokens', 'ai-r2-price': 'ai_r2_price' };
   const nf = n => Number(n || 0).toLocaleString('es-CL');
+  let asesorTestLink = null;
+  window.openAsesorTest = function() { if (asesorTestLink) window.open(asesorTestLink, '_blank', 'noopener'); };
   function setAsesorUI(d) {
+    asesorTestLink = d.test_link; $('ai-test').disabled = !d.test_link || !d.openrouter;
     for (const [id, k] of Object.entries(AI_FIELDS)) $(id).value = d.config[k];
     $('ai-status').innerHTML = d.openrouter
       ? `✅ Clave de OpenRouter configurada. Modelo: <strong>${esc(d.config.ai_model)}</strong>.`
@@ -652,7 +657,7 @@ tr:hover td{background:rgba(15,23,42,.3)}
     $('ai-licenses').innerHTML = rows.length ? `<p class="settings-help" style="margin:10px 0 6px">Licencias (uso de ${esc(d.month)})</p>
       <div style="overflow-x:auto"><table style="width:100%;font-size:.8rem;border-collapse:collapse">
       <tr style="color:#94a3b8;text-align:left"><th>Orden</th><th>Cliente</th><th>Tokens mes</th><th>Msjs mes</th><th>Recargas</th><th>Vence</th></tr>
-      ${rows.map(l => `<tr style="border-top:1px solid #334155"><td>${esc(l.order_number)}</td><td>${esc(l.customer_name || '')}</td><td>${nf(l.month_total)}</td><td>${nf(l.month_messages)}</td>
+      ${rows.map(l => `<tr style="border-top:1px solid #334155"><td>${esc(l.order_number)}</td><td>${l.order_number === 'PRUEBA-ADMIN' ? 'Prueba (admin)' : esc(l.customer_name || '')}</td><td>${nf(l.month_total)}</td><td>${nf(l.month_messages)}</td>
         <td>${nf(Math.max(0, l.bonus_total - l.bonus_used))} de ${nf(l.bonus_total)}</td><td>${new Date(l.expires_at).toLocaleDateString('es-CL')}</td></tr>`).join('')}
       </table></div>` : '<p class="settings-help" style="margin:10px 0 0">Aún no hay licencias activadas.</p>';
   }

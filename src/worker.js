@@ -1768,6 +1768,8 @@ async function handleDownload(request, env, url) {
 // si se agota, el cliente compra recargas con Flow o Mercado Pago.
 
 const ASESOR_SLUG = 'pack-galpon-metalico-3d-asesor-ia';
+const ASESOR_TEST_ORDER = 'PRUEBA-ADMIN';
+const asesorTestToken = async env => (await hmacSHA256(env.ADMIN_PASSWORD, 'asesor-prueba-v1')).slice(0, 48);
 const isRecharge = slug => typeof slug === 'string' && slug.startsWith('recarga-asesor-ia');
 const OPENROUTER_API = 'https://openrouter.ai/api/v1';
 const ASESOR_DEFAULTS = {
@@ -1834,6 +1836,20 @@ function addMonths(iso, n) {
 async function asesorLicense(env, body) {
   const orderNum = String(body?.order || '').trim().toUpperCase();
   const token = String(body?.token || '').trim().toLowerCase();
+  // Licencia de prueba del dueño (enlace desde /admin/): no crea órdenes ni permite recargas.
+  if (orderNum === ASESOR_TEST_ORDER && env.ADMIN_PASSWORD) {
+    if (!safeEqual(token, await asesorTestToken(env))) return { error: 'El enlace de prueba no es válido. Ábrelo de nuevo desde el admin.', status: 401 };
+    await ensureAsesorTables(env);
+    let lic = await env.DB.prepare(`SELECT * FROM ai_licenses WHERE order_number = ?`).bind(orderNum).first();
+    if (!lic) {
+      const cfg = await getAsesorConfig(env);
+      const start = new Date().toISOString();
+      await env.DB.prepare(`INSERT OR IGNORE INTO ai_licenses (order_number, started_at, expires_at) VALUES (?, ?, ?)`)
+        .bind(orderNum, start, addMonths(start, cfg.ai_months)).run();
+      lic = await env.DB.prepare(`SELECT * FROM ai_licenses WHERE order_number = ?`).bind(orderNum).first();
+    }
+    return { row: { order_number: orderNum, customer_name: 'Prueba', customer_email: '', customer_phone: '', test: true }, lic };
+  }
   if (!/^UKRA-\d{8}-[A-Z0-9]{1,8}$/.test(orderNum) || !/^[a-f0-9]{48}$/.test(token)) {
     return { error: 'El número de orden o el código de acceso no son válidos.', status: 401 };
   }
@@ -2156,6 +2172,7 @@ async function handleAsesorRecarga(request, env) {
   const auth = await asesorLicense(env, body);
   if (auth.error) return err(auth.error, auth.status);
   const cfg = await getAsesorConfig(env);
+  if (auth.row.test) return err('La licencia de prueba no compra recargas. Si se agota, sube la cuota mensual en el admin.');
   const pack = asesorRecargas(cfg).find(r => r.id === body.pack);
   if (!pack) return err('Elige una recarga válida.');
   const gateway = body.gateway === 'mercadopago' && env.MP_ACCESS_TOKEN ? 'mercadopago' : 'flow';
@@ -2225,7 +2242,8 @@ async function handleAdminAsesor(request, env) {
      LEFT JOIN ai_usage u ON u.order_number = l.order_number AND u.period = ?
      ORDER BY COALESCE(l.last_used_at, l.started_at) DESC LIMIT 100`
   ).bind(month).all();
-  return json({ config: cfg, defaults: ASESOR_DEFAULTS, openrouter: !!env.OPENROUTER_API_KEY, month, licenses: rows.results || [] });
+  const test_link = env.ADMIN_PASSWORD ? `/asesor-ia-galpones/#o=${ASESOR_TEST_ORDER}&t=${await asesorTestToken(env)}` : null;
+  return json({ config: cfg, defaults: ASESOR_DEFAULTS, openrouter: !!env.OPENROUTER_API_KEY, month, licenses: rows.results || [], test_link });
 }
 
 // ── Admin auth check ─────────────────────────────────────────────────
