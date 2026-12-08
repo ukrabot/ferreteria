@@ -96,7 +96,7 @@
             "name": "¿Por qué no se debe usar un disyuntor de 20A en un circuito cableado con cable de 2.5 mm²?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Porque el disyuntor termomagnético tiene la función exclusiva de proteger al conductor eléctrico contra sobrecargas térmicas y cortocircuitos. Un cable de 2.5 mm² tipo EVA/H07Z1-K embutido en tubería conduit tiene una capacidad admisible de corriente en régimen permanente de entre 18A y 20A a 30°C. Si se coloca un automático de 20A o 25A, el cable puede sobrecalentarse y degradar su aislación antes de que el disyuntor alcance su umbral térmico de disparo, creando un inminente riesgo de incendio. La regla normativa estricta es: conductor de 1.5 mm² con automático de 10A, y conductor de 2.5 mm² con automático de 16A."
+              "text": "Porque el disyuntor termomagnético tiene la función exclusiva de proteger al conductor eléctrico contra sobrecargas térmicas y cortocircuitos. Un cable de 2.5 mm² tipo EVA/H07Z1-K embutido en tubería conduit tiene una capacidad admisible de corriente en régimen permanente de 18 A a 30 °C (RIC N°04, tabla 4.4, aislación de 70 °C). Si se coloca un automático de 20A o 25A, el cable puede sobrecalentarse y degradar su aislación antes de que el disyuntor alcance su umbral térmico de disparo, creando un inminente riesgo de incendio. La regla normativa estricta es: conductor de 1.5 mm² con automático de 10A, y conductor de 2.5 mm² con automático de 16A."
             }
           },
           {
@@ -819,7 +819,7 @@
 
             <h2 id="dimensionamiento-conductores">3. Dimensionamiento de conductores y cálculo de protecciones</h2>
 
-            <p>Uno de los errores más peligrosos en electricidad es dimensionar la capacidad del disyuntor termomagnético en base al consumo de los electrodomésticos en lugar de dimensionarlo en base a la capacidad térmica del conductor. La función exclusiva del disyuntor termomagnético es proteger el cable para evitar que la temperatura interna del polímero aislante supere los 70°C en cables tradicionales de PVC (tipo NYA/THHN) o los 90°C en compuestos termoestables libres de halógenos (tipo EVA / H07Z1-K).</p>
+            <p>Uno de los errores más peligrosos en electricidad es dimensionar la capacidad del disyuntor termomagnético en base al consumo de los electrodomésticos en lugar de dimensionarlo en base a la capacidad térmica del conductor. La función exclusiva del disyuntor termomagnético es proteger el cable para evitar que la temperatura interna del polímero aislante supere su temperatura máxima: 70 °C en los cables de PVC (H07V-K, THWN, NYIFY) y en los libres de halógenos termoplásticos (EVA / H07Z1-K), o 90 °C en cables como THHN, RV-K o RZ1-K (RIC N°04, tabla 4.4).</p>
 
             <p>La relación técnica obligatoria bajo tensión monofásica de 220V a 50 Hz en Chile se resume en la siguiente tabla:</p>
 
@@ -1021,7 +1021,7 @@
 
             <h2 id="errores-comunes">7. Errores graves y motivos comunes de rechazo TE-1</h2>
 
-            <p><strong>1. Instalar automáticos de 20A en circuitos de 2.5 mm²:</strong> Como vimos, el cable de 2.5 mm² no disipa con seguridad más de 18-20A en tubería conduit embutida; el automático debe ser de 16A.</p>
+            <p><strong>1. Instalar automáticos de 20A en circuitos de 2.5 mm²:</strong> Como vimos, el cable de 2.5 mm² de 70 °C (como el H07Z1-K) admite 18 A en tubería embutida según la tabla 4.4 del RIC N°04; el automático debe ser de 16A.</p>
 
             <p><strong>2. Mezclar neutros entre diferentes diferenciales:</strong> Si el neutro de la lámpara del living se conecta a la bornera de neutro del circuito de cocina, al encender la luz ambos diferenciales se dispararán de inmediato.</p>
 
@@ -1046,7 +1046,7 @@
             <p>En Chile, la normativa SEC exige que todos los disyuntores termomagnéticos instalados en tableros de distribución de alumbrado domiciliario (TDA) tengan un poder de corte o capacidad de ruptura mínima de 6 kA (6.000 Amperes) a 230V / 400V bajo norma IEC 60898-1. Los automáticos antiguos o de bajo costo con poder de corte de 3 kA o 4.5 kA no están aprobados para nuevas inscripciones ante la SEC.</p>
 
             <h3>¿Por qué no se debe usar un disyuntor de 20A en un circuito cableado con cable de 2.5 mm²?</h3>
-            <p>Porque el disyuntor termomagnético tiene la función exclusiva de proteger al conductor eléctrico contra sobrecargas térmicas y cortocircuitos. Un cable de 2.5 mm² tipo EVA/H07Z1-K embutido en tubería conduit tiene una capacidad admisible de corriente en régimen permanente de entre 18A y 20A a 30°C. Si se coloca un automático de 20A o 25A, el cable puede sobrecalentarse y degradar su aislación antes de que el disyuntor alcance su umbral térmico de disparo, creando un inminente riesgo de incendio. La regla normativa estricta es: conductor de 1.5 mm² con automático de 10A, y conductor de 2.5 mm² con automático de 16A.</p>
+            <p>Porque el disyuntor termomagnético tiene la función exclusiva de proteger al conductor eléctrico contra sobrecargas térmicas y cortocircuitos. Un cable de 2.5 mm² tipo EVA/H07Z1-K embutido en tubería conduit tiene una capacidad admisible de corriente en régimen permanente de 18 A a 30 °C (RIC N°04, tabla 4.4, aislación de 70 °C). Si se coloca un automático de 20A o 25A, el cable puede sobrecalentarse y degradar su aislación antes de que el disyuntor alcance su umbral térmico de disparo, creando un inminente riesgo de incendio. La regla normativa estricta es: conductor de 1.5 mm² con automático de 10A, y conductor de 2.5 mm² con automático de 16A.</p>
 
             <h3>¿Cuál es la diferencia entre un diferencial Tipo AC y un diferencial Tipo A en Chile?</h3>
             <p>El interruptor diferencial Tipo AC solo detecta corrientes de fuga alternas sinusoidales puras (50 Hz), mientras que el Tipo A detecta fugas alternas y corrientes continuas pulsantes generadas por rectificadores electrónicos (cargadores de notebooks, variadores de frecuencia, lavadoras inverter, refrigeradores con compresor inverter y fuentes de alimentación conmutadas). En Chile, bajo los nuevos reglamentos RIC, el Tipo A es altamente recomendado y exigido para circuitos con equipamiento electrónico de potencia y cargadores de vehículos eléctricos.</p>
