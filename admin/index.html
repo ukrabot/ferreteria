@@ -415,6 +415,7 @@ tr:hover td{background:rgba(15,23,42,.3)}
     clearTimeout(t._t);
     t._t = setTimeout(() => t.className = 'toast', 2500);
   }
+  window.toast = toast; // lo usan los botones «Copiar» del detalle de la orden
 
   // ── Auth ──────────────────────────────────────────────────────────
 
@@ -1087,6 +1088,11 @@ tr:hover td{background:rgba(15,23,42,.3)}
       <div class="detail-row" style="flex-wrap:wrap;gap:8px"><span class="lbl">Enlace privado</span>
         <button type="button" class="mini-btn" onclick="navigator.clipboard.writeText('${esc(o.download_url)}').then(() => toast('Enlace copiado'))">Copiar enlace</button></div>
       <p class="settings-help" style="margin:6px 0 0">Funciona solo si la orden está pagada. Puedes reenviarlo al cliente por WhatsApp o email.</p>` : ''}
+      ${o.asesor_url ? `
+      <div class="section-title">Asesor IA de Galpones</div>
+      <div class="detail-row" style="flex-wrap:wrap;gap:8px"><span class="lbl">Acceso del cliente</span>
+        <button type="button" class="mini-btn" onclick="navigator.clipboard.writeText('${esc(o.asesor_url)}').then(() => toast('Acceso copiado'))">Copiar acceso al Asesor IA</button></div>
+      <p class="settings-help" style="margin:6px 0 0">Envíalo solo al cliente de esta orden (confirma su nombre o email antes). Abre el asesor directo, en cualquier equipo.</p>` : ''}
       ${o.products.filter(p => p.slug in digitalSlugs).map(p => `
       <div class="detail-row" style="flex-wrap:wrap;gap:8px"><span class="lbl">Archivo: ${esc(p.name)}</span>
         ${digitalSlugs[p.slug]

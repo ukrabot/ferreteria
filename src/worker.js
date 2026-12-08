@@ -2373,6 +2373,9 @@ async function handleAdminOrders(request, env, url) {
       download_url: r.download_token
         ? `${env.SITE_URL}/api/download?order=${encodeURIComponent(r.order_number)}&token=${r.download_token}`
         : null,
+      asesor_url: r.download_token && String(r.products).includes(ASESOR_SLUG)
+        ? `${env.SITE_URL}/asesor-ia-galpones/#o=${encodeURIComponent(r.order_number)}&t=${r.download_token}`
+        : null,
     })),
     total: countRow.c,
     page,
