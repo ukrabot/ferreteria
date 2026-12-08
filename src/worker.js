@@ -1769,6 +1769,7 @@ async function handleDownload(request, env, url) {
 
 const ASESOR_SLUG = 'pack-galpon-metalico-3d-asesor-ia';
 const ASESOR_TEST_ORDER = 'PRUEBA-ADMIN';
+const asesorModelVariant = new Map(); // modelo → variante de parámetros que aceptó OpenRouter
 const asesorTestToken = async env => (await hmacSHA256(env.ADMIN_PASSWORD, 'asesor-prueba-v1')).slice(0, 48);
 const isRecharge = slug => typeof slug === 'string' && slug.startsWith('recarga-asesor-ia');
 const OPENROUTER_API = 'https://openrouter.ai/api/v1';
@@ -2146,7 +2147,7 @@ async function handleAsesorChat(request, env) {
     max_tokens: 4000,
     provider: { require_parameters: true, data_collection: 'deny' },
   };
-  const callModel = async (mdl) => {
+  const callOnce = async (mdl, extra) => {
     try {
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), 45000); // 2 intentos caben en el límite de ~100 s de Cloudflare
@@ -2156,7 +2157,7 @@ async function handleAsesorChat(request, env) {
           Authorization: `Bearer ${env.OPENROUTER_API_KEY}`, 'Content-Type': 'application/json',
           'HTTP-Referer': env.SITE_URL || 'https://www.ferreteriaukra.cl', 'X-Title': 'Ferreteria Ukra - Asesor IA de Galpones',
         },
-        body: JSON.stringify({ ...payload, model: mdl }),
+        body: JSON.stringify({ ...payload, ...extra, model: mdl }),
       }).finally(() => clearTimeout(t));
       const text = await res.text();
       if (!res.ok) return { error: `HTTP ${res.status}: ${text.substring(0, 400)}`, status: 502 };
@@ -2173,6 +2174,18 @@ async function handleAsesorChat(request, env) {
     } catch (e) {
       return { error: `Fetch: ${String(e?.message || e).substring(0, 200)}`, status: 504 };
     }
+  };
+  // Si OpenRouter no encuentra proveedor con todos los parámetros ("Filter by Parameters"),
+  // reintenta sin temperature y luego sin exigir parámetros. Recuerda la variante que funcionó.
+  const VARIANTS = [{}, { temperature: undefined }, { temperature: undefined, provider: { data_collection: 'deny' } }];
+  const callModel = async (mdl) => {
+    let i = asesorModelVariant.get(mdl) || 0, r;
+    for (; i < VARIANTS.length; i++) {
+      r = await callOnce(mdl, VARIANTS[i]);
+      if (!(r.error && /Filter by Parameters|No endpoints found that can handle/.test(r.error))) break;
+    }
+    if (!r.error) asesorModelVariant.set(mdl, Math.min(i, VARIANTS.length - 1));
+    return r;
   };
   // Guarda el último error para verlo en /admin/ (sin datos del cliente).
   const logErr = (mdl, e) => {
