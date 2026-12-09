@@ -738,6 +738,10 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Papel Mural',
     filename: 'Pack-Papel-Mural-Ferreteria-Ukra.zip',
   },
+  'pack-termitas-xilofagos-diagnostico-inspeccion-excel': {
+    name: 'Pack Termitas y Xilófagos',
+    filename: 'Pack-Termitas-Xilofagos-Ferreteria-Ukra.zip',
+  },
   'pack-galpon-metalico-configurador-3d': {
     name: 'Pack Galpón Metálico 3D',
     filename: 'Pack-Galpon-Metalico-3D-Ferreteria-Ukra.zip',
@@ -4577,6 +4581,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-PAPEL-MURAL',
+  },
+  {
+    slug: 'pack-termitas-xilofagos-diagnostico-inspeccion-excel',
+    name: 'Pack Termitas y Xilófagos: Planilla Excel de Diagnóstico por Evidencia, Mapa de Inspección, Madera NCh 819 y Cotizaciones + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-termitas-xilofagos-diagnostico-inspeccion-excel.webp',
+    category: 'Construcción',
+    status: 'available',
+    sku: 'PACK-TERMITAS',
   },
   {
     slug: 'pack-galpon-metalico-configurador-3d',

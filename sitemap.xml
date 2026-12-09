@@ -1382,7 +1382,7 @@
   </url>
   <url>
     <loc>https://www.ferreteriaukra.cl/blog/termitas-y-xilofagos-en-la-madera-diagnostico-chile/</loc>
-    <lastmod>2026-08-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2919,6 +2919,12 @@
   <url>
     <loc>https://www.ferreteriaukra.cl/producto/pack-tablero-electrico-3d-asesor-ia/</loc>
     <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.ferreteriaukra.cl/producto/pack-termitas-xilofagos-diagnostico-inspeccion-excel/</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
