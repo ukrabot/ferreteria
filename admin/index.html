@@ -267,10 +267,11 @@ tr:hover td{background:rgba(15,23,42,.3)}
       </div>
 
       <div class="settings-card" style="margin-top:16px">
-        <h2>Asesor IA de Galpones</h2>
-        <p class="settings-help">Límites de uso de quienes compran el Pack Galpón 3D + Asesor IA, el modelo de OpenRouter y las recargas que pueden comprar con Flow o Mercado Pago. Los cambios se aplican en el siguiente mensaje.</p>
+        <h2>Asesores IA (galpones y tableros)</h2>
+        <p class="settings-help">Límites de uso de quienes compran el Pack Galpón 3D + Asesor IA o el Pack Tablero Eléctrico 3D + Asesor IA (cada licencia es una compra; si una orden trae los dos, su cuota se duplica), el modelo de OpenRouter y las recargas que pueden comprar con Flow o Mercado Pago. Los cambios se aplican en el siguiente mensaje.</p>
         <div class="settings-preview" id="ai-status">Cargando…</div>
-        <button type="button" id="ai-test" style="display:block;width:100%;margin:0 0 14px;padding:12px;border:0;border-radius:999px;background:#2563EB;color:#fff;font:inherit;font-weight:700;cursor:pointer" onclick="openAsesorTest()" disabled>🧪 Probar asesor</button>
+        <button type="button" id="ai-test" style="display:block;width:100%;margin:0 0 14px;padding:12px;border:0;border-radius:999px;background:#2563EB;color:#fff;font:inherit;font-weight:700;cursor:pointer" onclick="openAsesorTest('galpon')" disabled>🧪 Probar asesor de galpones</button>
+        <button type="button" id="ai-test-tablero" style="display:block;width:100%;margin:0 0 14px;padding:12px;border:0;border-radius:999px;background:#2563EB;color:#fff;font:inherit;font-weight:700;cursor:pointer" onclick="openAsesorTest('tablero')" disabled>🧪 Probar asesor de tableros</button>
         <p class="settings-help" style="margin-top:-6px">Abre el asesor con una licencia de prueba (sin comprar). Usa la cuota y el límite diario de arriba y gasta créditos reales de OpenRouter.</p>
         <form class="add-form" onsubmit="return saveAsesor(event)">
           <div><label for="ai-model">Modelo de OpenRouter (chat)</label><input id="ai-model" required placeholder="deepseek/deepseek-v4.1-flash"></div>
@@ -647,10 +648,11 @@ tr:hover td{background:rgba(15,23,42,.3)}
   const AI_FIELDS = { 'ai-model': 'ai_model', 'ai-model-vision': 'ai_model_vision', 'ai-monthly': 'ai_monthly_tokens', 'ai-daily': 'ai_daily_messages', 'ai-months': 'ai_months',
     'ai-r1-tokens': 'ai_r1_tokens', 'ai-r1-price': 'ai_r1_price', 'ai-r2-tokens': 'ai_r2_tokens', 'ai-r2-price': 'ai_r2_price' };
   const nf = n => Number(n || 0).toLocaleString('es-CL');
-  let asesorTestLink = null;
-  window.openAsesorTest = function() { if (asesorTestLink) window.open(asesorTestLink, '_blank', 'noopener'); };
+  let asesorTestLinks = {};
+  window.openAsesorTest = function(k) { const u = asesorTestLinks[k || 'galpon']; if (u) window.open(u, '_blank', 'noopener'); };
   function setAsesorUI(d) {
-    asesorTestLink = d.test_link; $('ai-test').disabled = !d.test_link || !d.openrouter;
+    asesorTestLinks = d.test_links || { galpon: d.test_link };
+    $('ai-test').disabled = !asesorTestLinks.galpon || !d.openrouter; $('ai-test-tablero').disabled = !asesorTestLinks.tablero || !d.openrouter;
     for (const [id, k] of Object.entries(AI_FIELDS)) $(id).value = d.config[k];
     $('ai-status').innerHTML = d.openrouter
       ? `✅ Clave de OpenRouter configurada. Chat: <strong>${esc(d.config.ai_model)}</strong> · Fotos: <strong>${esc(d.config.ai_model_vision || d.config.ai_model)}</strong>.`
@@ -1088,11 +1090,11 @@ tr:hover td{background:rgba(15,23,42,.3)}
       <div class="detail-row" style="flex-wrap:wrap;gap:8px"><span class="lbl">Enlace privado</span>
         <button type="button" class="mini-btn" onclick="navigator.clipboard.writeText('${esc(o.download_url)}').then(() => toast('Enlace copiado'))">Copiar enlace</button></div>
       <p class="settings-help" style="margin:6px 0 0">Funciona solo si la orden está pagada. Puedes reenviarlo al cliente por WhatsApp o email.</p>` : ''}
-      ${o.asesor_url ? `
-      <div class="section-title">Asesor IA de Galpones</div>
+      ${(o.asesor_urls || (o.asesor_url ? [{ name: 'Asesor IA de Galpones', url: o.asesor_url }] : [])).map(a => `
+      <div class="section-title">${esc(a.name)}</div>
       <div class="detail-row" style="flex-wrap:wrap;gap:8px"><span class="lbl">Acceso del cliente</span>
-        <button type="button" class="mini-btn" onclick="navigator.clipboard.writeText('${esc(o.asesor_url)}').then(() => toast('Acceso copiado'))">Copiar acceso al Asesor IA</button></div>
-      <p class="settings-help" style="margin:6px 0 0">Envíalo solo al cliente de esta orden (confirma su nombre o email antes). Abre el asesor directo, en cualquier equipo.</p>` : ''}
+        <button type="button" class="mini-btn" onclick="navigator.clipboard.writeText('${esc(a.url)}').then(() => toast('Acceso copiado'))">Copiar acceso al Asesor IA</button></div>
+      <p class="settings-help" style="margin:6px 0 0">Envíalo solo al cliente de esta orden (confirma su nombre o email antes). Abre el asesor directo, en cualquier equipo.</p>`).join('')}
       ${o.products.filter(p => p.slug in digitalSlugs).map(p => `
       <div class="detail-row" style="flex-wrap:wrap;gap:8px"><span class="lbl">Archivo: ${esc(p.name)}</span>
         ${digitalSlugs[p.slug]
