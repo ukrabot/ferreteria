@@ -742,6 +742,11 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Termitas y Xilófagos',
     filename: 'Pack-Termitas-Xilofagos-Ferreteria-Ukra.zip',
   },
+  'pack-tabique-metalcon-configurador-3d': {
+    name: 'Pack Tabique Metalcon 3D',
+    filename: 'Pack-Tabique-Metalcon-3D-Ferreteria-Ukra.zip',
+    fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
+  },
   'pack-galpon-metalico-configurador-3d': {
     name: 'Pack Galpón Metálico 3D',
     filename: 'Pack-Galpon-Metalico-3D-Ferreteria-Ukra.zip',
@@ -4590,6 +4595,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-tabique-metalcon-configurador-3d',
+    name: 'Pack Tabique Metalcon 3D: Configurador Interactivo con Reguladores de Medidas, Canales, Montantes, Placas, Tornillos, Cortes, Plano de Placas y Presupuesto + Guía de Uso',
+    price: 19990,
+    image: '/producto/pack-tabique-metalcon-configurador-3d.webp',
+    category: 'Construcción',
+    status: 'available',
+    sku: 'PACK-TABIQUE-3D',
   },
   {
     slug: 'pack-galpon-metalico-configurador-3d',
