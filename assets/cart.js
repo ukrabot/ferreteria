@@ -231,10 +231,12 @@
     function showPrice(price) {
       // Update displayed price on the page
       const priceStrong = document.querySelector('.price-panel strong');
-      if (priceStrong) priceStrong.innerHTML = fmt(price) + ' <small>CLP</small>';
+      // Keeps the unit written on the page (e.g. "CLP/mes" in monthly packs).
+      if (priceStrong) priceStrong.innerHTML = fmt(price) + ' <small>' + ((priceStrong.querySelector('small') || {}).textContent || 'CLP') + '</small>';
       // Update buy-box price if present
       document.querySelectorAll('.buy-box p strong').forEach(el => {
-        if (/\$[\d.,]+/.test(el.textContent)) el.textContent = fmt(price) + ' CLP';
+        const m = el.textContent.match(/\$[\d.,]+\s*(CLP.*)?$/);
+        if (m) el.textContent = fmt(price) + ' ' + (m[1] || 'CLP');
       });
     }
 
@@ -691,6 +693,12 @@
     const box = 'margin:18px 0;padding:18px;border-radius:14px;border:2px solid #DC2626;background:#FEF2F2;text-align:center';
     const btn = 'display:inline-block;background:#DC2626;color:#fff;padding:13px 24px;border-radius:999px;font-weight:800;text-decoration:none';
     const list = data.asesores && data.asesores.length ? data.asesores : [{ name: 'Asesor IA de Galpones', path: '/asesor-ia-galpones/', compra: true }];
+    if (data.renovacion) {
+      const a = list[0];
+      if (data.status === 'paid') return `<div style="${box}"><strong style="font-size:1.05rem">Renovación confirmada</strong><p style="margin:8px 0 14px">Tu ${a.name} suma 1 mes más de IA. Se activa al abrirlo.</p><a href="${a.path}" style="${btn}">💬 Volver al Asesor IA</a></div>`;
+      if (data.status === 'pending') return `<div style="${box};border-color:#f59e0b;background:#fffbeb"><strong>Renovación en espera</strong><p style="margin:8px 0 14px">El mes se activa apenas se confirme el pago.</p><a href="${a.path}" style="${btn}">Volver al Asesor IA</a></div>`;
+      return '';
+    }
     if (data.recarga) {
       const a = list[0];
       if (data.status === 'paid') return `<div style="${box}"><strong style="font-size:1.05rem">Recarga confirmada</strong><p style="margin:8px 0 14px">Los tokens se suman a tu ${a.name} al abrirlo.</p><a href="${a.path}" style="${btn}">💬 Volver al Asesor IA</a></div>`;
@@ -701,7 +709,7 @@
     return list.filter((a) => a.compra !== false).map((a) => {
       const href = `${a.path}#o=${encodeURIComponent(data.order_number)}&t=${encodeURIComponent(dl)}`;
       return `<div style="${box}"><strong style="font-size:1.05rem">Tu ${a.name} está activo</strong>
-      <p style="margin:8px 0 14px">Ábrelo desde este botón. El acceso queda guardado en tu navegador; en otro equipo vuelve a esta página o usa este enlace.</p>
+      <p style="margin:8px 0 14px">Ábrelo desde este botón. Incluye 1 mes de IA desde que lo abres; después lo renuevas desde el mismo asesor y, si no renuevas, sigues con el configurador 3D. El acceso queda guardado en tu navegador; en otro equipo vuelve a esta página o usa este enlace.</p>
       <a href="${href}" style="${btn}">💬 Abrir el ${a.name}</a>
       <p style="margin:12px 0 0;font-size:.85rem;color:#475569">El enlace es personal: no lo compartas.</p></div>`;
     }).join('');

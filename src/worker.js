@@ -1707,6 +1707,7 @@ async function handleOrderStatus(request, env, url) {
     asesor: products.some(p => ASESOR_SLUGS.has(p.slug)),
     asesores: asesoresDe(products).map(k => ({ name: ASESORES[k].name, path: ASESORES[k].path, compra: products.some(p => p.slug === ASESORES[k].slug) })),
     recarga: products.some(p => isRecharge(p.slug)),
+    renovacion: products.some(p => isRenewal(p.slug)),
     servicio: products.some(p => DIGITAL_PRODUCTS[p.slug]?.servicio),
     products,
     total: row.total,
@@ -1803,6 +1804,9 @@ async function handleDownload(request, env, url) {
 // OpenRouter con la clave OPENROUTER_API_KEY (secreto de Cloudflare). Cada
 // licencia tiene una cuota mensual de tokens y un límite diario de mensajes;
 // si se agota, el cliente compra recargas con Flow o Mercado Pago.
+// Suscripción mensual con pago manual: la compra incluye 1 mes de IA. Al
+// vencer, el chat se bloquea (el configurador 3D sigue funcionando) hasta que
+// el cliente paga una renovación de 1 mes desde el asesor.
 
 const ASESOR_SLUG = 'pack-galpon-metalico-3d-asesor-ia';
 // Asesores disponibles. La página de cada asesor envía { asesor: 'galpon' | 'tablero' }; sin el campo, galpón.
@@ -1819,18 +1823,21 @@ const ASESOR_TEST_ORDER = 'PRUEBA-ADMIN';
 const asesorModelVariant = new Map(); // modelo → variante de parámetros que aceptó OpenRouter
 const asesorTestToken = async env => (await hmacSHA256(env.ADMIN_PASSWORD, 'asesor-prueba-v1')).slice(0, 48);
 const isRecharge = slug => typeof slug === 'string' && slug.startsWith('recarga-asesor-ia');
+// Las renovaciones mensuales usan el prefijo de recarga (recarga-asesor-ia-<asesor>-mes) para heredar su manejo.
+const isRenewal = slug => isRecharge(slug) && slug.endsWith('-mes');
+const ASESOR_MESES_COMPRA = 1; // meses de IA que incluye la compra del pack
 const OPENROUTER_API = 'https://openrouter.ai/api/v1';
 const ASESOR_DEFAULTS = {
   ai_model: 'deepseek/deepseek-v4.1-flash',
   ai_model_vision: 'anthropic/claude-haiku-5.5', // mensajes con fotos (lee mejor tablas y números)
   ai_monthly_tokens: 2000000,
   ai_daily_messages: 40,
-  ai_months: 12,
+  ai_renew_price: 39990, // renovación de 1 mes (por asesor incluido en la orden)
   ai_r1_tokens: 1000000, ai_r1_price: 4990,
   ai_r2_tokens: 3000000, ai_r2_price: 9990,
 };
 const ASESOR_LIMITS = {
-  ai_monthly_tokens: [10000, 100000000], ai_daily_messages: [1, 1000], ai_months: [1, 120],
+  ai_monthly_tokens: [10000, 100000000], ai_daily_messages: [1, 1000], ai_renew_price: [350, 10000000],
   ai_r1_tokens: [10000, 100000000], ai_r1_price: [350, 10000000], ai_r2_tokens: [10000, 100000000], ai_r2_price: [350, 10000000],
 };
 
@@ -1864,6 +1871,8 @@ async function ensureAsesorTables(env) {
       PRIMARY KEY (order_number, period))`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS ai_recharges (order_number TEXT PRIMARY KEY, license TEXT NOT NULL,
       tokens INTEGER NOT NULL, credited INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS ai_renewals (order_number TEXT PRIMARY KEY, license TEXT NOT NULL,
+      months INTEGER NOT NULL DEFAULT 1, credited INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)`),
   ]);
   asesorTablesDone = true;
 }
@@ -1880,6 +1889,12 @@ function addMonths(iso, n) {
   d.setUTCDate(Math.min(day, last));
   return d.toISOString();
 }
+// Ciclo mensual actual de una licencia, contado desde started_at (la cuota se renueva cada mes de suscripción).
+function asesorCycle(startedIso, now = Date.now()) {
+  let k = 0;
+  while (k < 600 && new Date(addMonths(startedIso, k + 1)).getTime() <= now) k++;
+  return { start: addMonths(startedIso, k), end: addMonths(startedIso, k + 1) };
+}
 
 // Valida la licencia (orden pagada que incluye el asesor). Devuelve { row, lic } o { error, status }.
 async function asesorLicense(env, body) {
@@ -1891,11 +1906,12 @@ async function asesorLicense(env, body) {
     if (!safeEqual(token, await asesorTestToken(env))) return { error: 'El enlace de prueba no es válido. Ábrelo de nuevo desde el admin.', status: 401 };
     await ensureAsesorTables(env);
     let lic = await env.DB.prepare(`SELECT * FROM ai_licenses WHERE order_number = ?`).bind(orderNum).first();
-    if (!lic) {
-      const cfg = await getAsesorConfig(env);
+    if (!lic || Date.now() >= new Date(lic.expires_at).getTime()) {
+      // La licencia de prueba nunca queda vencida: se reinicia por 1 mes.
       const start = new Date().toISOString();
-      await env.DB.prepare(`INSERT OR IGNORE INTO ai_licenses (order_number, started_at, expires_at) VALUES (?, ?, ?)`)
-        .bind(orderNum, start, addMonths(start, cfg.ai_months)).run();
+      await env.DB.prepare(`INSERT INTO ai_licenses (order_number, started_at, expires_at) VALUES (?, ?, ?)
+        ON CONFLICT(order_number) DO UPDATE SET started_at = excluded.started_at, expires_at = excluded.expires_at`)
+        .bind(orderNum, start, addMonths(start, ASESOR_MESES_COMPRA)).run();
       lic = await env.DB.prepare(`SELECT * FROM ai_licenses WHERE order_number = ?`).bind(orderNum).first();
     }
     return { row: { order_number: orderNum, customer_name: 'Prueba', customer_email: '', customer_phone: '', test: true }, lic, kind, n: 1 };
@@ -1926,10 +1942,9 @@ async function asesorLicense(env, body) {
   }
   let lic = await env.DB.prepare(`SELECT * FROM ai_licenses WHERE order_number = ?`).bind(orderNum).first();
   if (!lic) {
-    const cfg = await getAsesorConfig(env);
     const start = new Date().toISOString();
     await env.DB.prepare(`INSERT OR IGNORE INTO ai_licenses (order_number, started_at, expires_at) VALUES (?, ?, ?)`)
-      .bind(orderNum, start, addMonths(start, cfg.ai_months)).run();
+      .bind(orderNum, start, addMonths(start, ASESOR_MESES_COMPRA)).run();
     lic = await env.DB.prepare(`SELECT * FROM ai_licenses WHERE order_number = ?`).bind(orderNum).first();
   }
   return { row, lic, kind, n };
@@ -1953,34 +1968,70 @@ async function creditRecharges(env, license) {
   }
 }
 
+// Acredita las renovaciones pagadas: suman meses a la licencia. Si ya venció, parte un período nuevo desde hoy.
+async function creditRenewals(env, license) {
+  const rows = await env.DB.prepare(
+    `SELECT r.order_number, r.months, r.created_at, o.status, o.gateway, o.flow_token FROM ai_renewals r
+     JOIN orders o ON o.order_number = r.order_number WHERE r.license = ? AND r.credited = 0 ORDER BY r.created_at`
+  ).bind(license).all();
+  for (const r of rows.results || []) {
+    let status = r.status;
+    if (status !== 'paid' && status !== 'rejected' && status !== 'cancelled' && status !== 'error'
+      && Date.now() - new Date(r.created_at).getTime() < 3 * 86400000) {
+      status = await refreshOrderStatus(env, r);
+    }
+    if (status !== 'paid') continue;
+    const done = await env.DB.prepare(`UPDATE ai_renewals SET credited = 1 WHERE order_number = ? AND credited = 0`).bind(r.order_number).run();
+    if (!done.meta?.changes) continue; // otra petición ya la acreditó
+    const l = await env.DB.prepare(`SELECT started_at, expires_at FROM ai_licenses WHERE order_number = ?`).bind(license).first();
+    if (!l) continue;
+    const months = Math.max(1, parseInt(r.months) || 1);
+    let start = l.started_at, exp;
+    if (Date.now() < new Date(l.expires_at).getTime()) {
+      // Vigente: se suma un mes al final, contado desde el inicio para que los ciclos no se corran.
+      let m = 0;
+      while (m < 600 && new Date(addMonths(start, m)).getTime() < new Date(l.expires_at).getTime()) m++;
+      exp = addMonths(start, m + months);
+    } else {
+      start = new Date().toISOString();
+      exp = addMonths(start, months);
+    }
+    await env.DB.prepare(`UPDATE ai_licenses SET started_at = ?, expires_at = ? WHERE order_number = ?`).bind(start, exp, license).run();
+  }
+}
+
 async function asesorQuota(env, lic, cfg, n = 1) {
   await creditRecharges(env, lic.order_number);
-  const day = chileDay(), month = day.slice(0, 7);
-  const [m, d, b, lic2] = await env.DB.batch([
-    env.DB.prepare(`SELECT tokens, total, messages FROM ai_usage WHERE order_number = ? AND period = ?`).bind(lic.order_number, month),
+  await creditRenewals(env, lic.order_number);
+  const day = chileDay();
+  const l0 = await env.DB.prepare(`SELECT bonus_used, expires_at, started_at FROM ai_licenses WHERE order_number = ?`).bind(lic.order_number).first() || lic;
+  const vigente = Date.now() < new Date(l0.expires_at).getTime();
+  const cyc = asesorCycle(l0.started_at);
+  const period = `c:${cyc.start}`; // uso del ciclo mensual de la suscripción
+  const [m, d, b] = await env.DB.batch([
+    env.DB.prepare(`SELECT tokens, total, messages FROM ai_usage WHERE order_number = ? AND period = ?`).bind(lic.order_number, period),
     env.DB.prepare(`SELECT total, messages FROM ai_usage WHERE order_number = ? AND period = ?`).bind(lic.order_number, day),
     env.DB.prepare(`SELECT COALESCE(SUM(tokens), 0) AS t FROM ai_recharges WHERE license = ? AND credited = 1`).bind(lic.order_number),
-    env.DB.prepare(`SELECT bonus_used, expires_at, started_at FROM ai_licenses WHERE order_number = ?`).bind(lic.order_number),
   ]);
-  const mr = m.results?.[0] || {}, dr = d.results?.[0] || {}, l = lic2.results?.[0] || lic;
-  const vigente = Date.now() < new Date(l.expires_at).getTime();
+  const mr = m.results?.[0] || {}, dr = d.results?.[0] || {}, l = l0;
   const monthQuota = vigente ? cfg.ai_monthly_tokens * n : 0;
-  const monthUsed = mr.tokens || 0;
+  const monthUsed = vigente ? (mr.tokens || 0) : 0;
   const bonusTotal = b.results?.[0]?.t || 0;
   const bonusUsed = l.bonus_used || 0;
-  const [y, mo] = month.split('-').map(Number);
-  const next = mo === 12 ? `${y + 1}-01-01` : `${y}-${String(mo + 1).padStart(2, '0')}-01`;
+  const bonusLeft = Math.max(0, bonusTotal - bonusUsed);
+  const renews = vigente && new Date(cyc.end).getTime() < new Date(l.expires_at).getTime() ? cyc.end : null;
   return {
-    vigente, started_at: l.started_at, expires_at: l.expires_at,
-    month: { quota: monthQuota, used: monthUsed, left: Math.max(0, monthQuota - monthUsed), total: mr.total || 0, renews: next },
-    bonus: { total: bonusTotal, used: bonusUsed, left: Math.max(0, bonusTotal - bonusUsed) },
+    vigente, started_at: l.started_at, expires_at: l.expires_at, period,
+    month: { quota: monthQuota, used: monthUsed, left: Math.max(0, monthQuota - monthUsed), total: vigente ? (mr.total || 0) : 0, renews },
+    // Las recargas no vencen, pero solo se usan mientras la suscripción está vigente.
+    bonus: { total: bonusTotal, used: bonusUsed, left: bonusLeft },
     day: { messages: dr.messages || 0, limit: cfg.ai_daily_messages * n, tokens: dr.total || 0, date: day },
-    left: Math.max(0, monthQuota - monthUsed) + Math.max(0, bonusTotal - bonusUsed),
+    left: vigente ? Math.max(0, monthQuota - monthUsed) + bonusLeft : 0,
   };
 }
 
 async function asesorRecordUsage(env, license, q, tokens, newMsg) {
-  const day = chileDay(), month = day.slice(0, 7);
+  const day = chileDay(), month = q.period;
   const fromMonth = Math.min(tokens, q.month.left);
   const fromBonus = tokens - fromMonth;
   const up = (period, mt) => env.DB.prepare(
@@ -2263,6 +2314,8 @@ function asesorCleanMessages(list, toolNames = ASESOR_TOOL_NAMES) {
   return out;
 }
 
+const fmtFechaCL = iso => new Intl.DateTimeFormat('es-CL', { timeZone: 'America/Santiago', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(iso));
+
 async function asesorBody(request) {
   try { return await request.json(); } catch { return null; }
 }
@@ -2281,6 +2334,7 @@ async function handleAsesorEstado(request, env) {
     activo: !!env.OPENROUTER_API_KEY,
     cuota: q,
     recargas: asesorRecargas(cfg),
+    renovacion: { meses: 1, precio: cfg.ai_renew_price * auth.n, asesores: auth.n },
     pagos: { flow: !!env.FLOW_API_KEY, mercadopago: !!env.MP_ACCESS_TOKEN },
   });
 }
@@ -2301,8 +2355,11 @@ async function handleAsesorChat(request, env) {
   if (newMsg && q.day.messages >= q.day.limit) {
     return json({ error: `Llegaste al límite de ${q.day.limit} mensajes de hoy. Se reinicia a medianoche.`, code: 'daily', cuota: q }, 429);
   }
+  if (!q.vigente) {
+    return json({ error: `Tu mes de asesor IA terminó el ${fmtFechaCL(q.expires_at)}. El configurador 3D sigue funcionando; renueva 1 mes para volver a usar la IA.`, code: 'expired', cuota: q }, 402);
+  }
   if (q.left < 2000) {
-    return json({ error: q.vigente ? 'Se agotó tu cuota de tokens de este mes. Puedes recargar ahora o esperar a que se renueve.' : 'Terminó la vigencia de tu cuota mensual. Puedes seguir usando el asesor con una recarga.', code: 'quota', cuota: q }, 402);
+    return json({ error: 'Se agotó tu cuota de tokens de este mes. Puedes recargar ahora o esperar a que se renueve.', code: 'quota', cuota: q }, 402);
   }
 
   const base = env.OPENROUTER_BASE_URL || OPENROUTER_API;
@@ -2415,6 +2472,8 @@ async function handleAsesorRecarga(request, env) {
   if (auth.row.test) return err('La licencia de prueba no compra recargas. Si se agota, sube la cuota mensual en el admin.');
   const pack = asesorRecargas(cfg).find(r => r.id === body.pack);
   if (!pack) return err('Elige una recarga válida.');
+  const q0 = await asesorQuota(env, auth.lic, cfg, auth.n);
+  if (!q0.vigente) return err('Tu mes de asesor IA terminó. Renueva 1 mes primero; las recargas se usan mientras el mes está vigente.');
   const gateway = body.gateway === 'mercadopago' && env.MP_ACCESS_TOKEN ? 'mercadopago' : 'flow';
   const { row } = auth;
   const order_number = generateOrderNumber();
@@ -2429,6 +2488,11 @@ async function handleAsesorRecarga(request, env) {
     env.DB.prepare(`INSERT INTO ai_recharges (order_number, license, tokens, created_at) VALUES (?, ?, ?, ?)`)
       .bind(order_number, row.order_number, pack.tokens, new Date().toISOString()),
   ]);
+  return asesorOpenPayment(env, gateway, order_number, item, row);
+}
+
+// Abre el pago (Flow o Mercado Pago) de una orden de recarga o renovación ya creada.
+async function asesorOpenPayment(env, gateway, order_number, item, row) {
   try {
     if (gateway === 'mercadopago') {
       const pref = await mpCreatePreference(env, { order_number, items: [item], customer_email: row.customer_email, customer_name: row.customer_name });
@@ -2439,14 +2503,45 @@ async function handleAsesorRecarga(request, env) {
       if (!paymentUrl) throw new Error('sin enlace de pago');
       return json({ paymentUrl, orderNumber: order_number });
     }
-    const flow = await flowCreatePayment(env, { order_number, total: pack.price, customer_email: row.customer_email });
+    const flow = await flowCreatePayment(env, { order_number, total: item.price, customer_email: row.customer_email });
     await env.DB.prepare(`UPDATE orders SET gateway = 'flow', flow_token = ? WHERE order_number = ?`).bind(flow.token, order_number).run();
     return json({ paymentUrl: `${flow.url}?token=${flow.token}`, orderNumber: order_number });
   } catch (e) {
-    console.error('Recarga asesor error:', e);
+    console.error('Pago asesor error:', e);
     await env.DB.prepare(`UPDATE orders SET status = 'error' WHERE order_number = ?`).bind(order_number).run();
     return err('No pudimos abrir el pago. Intenta de nuevo o elige el otro medio de pago.', 502);
   }
+}
+
+// POST /api/asesor/renovar { order, token, asesor, gateway } → enlace de pago de 1 mes más de IA
+async function handleAsesorRenovar(request, env) {
+  const body = await asesorBody(request);
+  const auth = await asesorLicense(env, body);
+  if (auth.error) return err(auth.error, auth.status);
+  if (auth.row.test) return err('La licencia de prueba no se renueva: se reinicia sola.');
+  const cfg = await getAsesorConfig(env);
+  const q = await asesorQuota(env, auth.lic, cfg, auth.n);
+  if (q.vigente && new Date(q.expires_at).getTime() > Date.now() + 62 * 86400000) {
+    return err(`Ya tienes el asesor pagado hasta el ${fmtFechaCL(q.expires_at)}. Podrás renovar más cerca de esa fecha.`);
+  }
+  const gateway = body.gateway === 'mercadopago' && env.MP_ACCESS_TOKEN ? 'mercadopago' : 'flow';
+  const { row } = auth;
+  const A = ASESORES[auth.kind];
+  const price = cfg.ai_renew_price * auth.n;
+  const order_number = generateOrderNumber();
+  const item = {
+    slug: `${A.recarga}-mes`, name: `Renovación 1 mes · ${A.name}${auth.n > 1 ? ` (incluye ${auth.n} asesores de tu compra)` : ''}`,
+    price, quantity: 1, license: row.order_number,
+  };
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO orders (order_number, customer_name, customer_email, customer_phone, customer_comuna, customer_address, customer_region, products, total)
+       VALUES (?, ?, ?, ?, '', '', '', ?, ?)`
+    ).bind(order_number, row.customer_name, row.customer_email, row.customer_phone || '', JSON.stringify([item]), price),
+    env.DB.prepare(`INSERT INTO ai_renewals (order_number, license, months, created_at) VALUES (?, ?, 1, ?)`)
+      .bind(order_number, row.order_number, new Date().toISOString()),
+  ]);
+  return asesorOpenPayment(env, gateway, order_number, item, row);
 }
 
 // GET|PUT /api/admin/asesor — ajustes y uso de las licencias
@@ -2479,18 +2574,28 @@ async function handleAdminAsesor(request, env) {
   const month = chileDay().slice(0, 7);
   const rows = await env.DB.prepare(
     `SELECT l.order_number, l.started_at, l.expires_at, l.last_used_at, l.bonus_used, o.customer_name,
-       COALESCE(u.total, 0) AS month_total, COALESCE(u.messages, 0) AS month_messages,
-       (SELECT COALESCE(SUM(tokens), 0) FROM ai_recharges r WHERE r.license = l.order_number AND r.credited = 1) AS bonus_total
+       (SELECT COALESCE(SUM(tokens), 0) FROM ai_recharges r WHERE r.license = l.order_number AND r.credited = 1) AS bonus_total,
+       (SELECT COUNT(*) FROM ai_renewals w WHERE w.license = l.order_number AND w.credited = 1) AS renewals
      FROM ai_licenses l LEFT JOIN orders o ON o.order_number = l.order_number
-     LEFT JOIN ai_usage u ON u.order_number = l.order_number AND u.period = ?
      ORDER BY COALESCE(l.last_used_at, l.started_at) DESC LIMIT 100`
-  ).bind(month).all();
+  ).all();
+  // Uso del ciclo mensual vigente de cada licencia (la cuota se cuenta por mes de suscripción).
+  const lics = rows.results || [];
+  if (lics.length) {
+    const us = await env.DB.batch(lics.map(l => env.DB.prepare(`SELECT total, messages FROM ai_usage WHERE order_number = ? AND period = ?`)
+      .bind(l.order_number, `c:${asesorCycle(l.started_at).start}`)));
+    lics.forEach((l, i) => {
+      const u = us[i].results?.[0] || {};
+      l.month_total = u.total || 0; l.month_messages = u.messages || 0;
+      l.vigente = Date.now() < new Date(l.expires_at).getTime();
+    });
+  }
   const testTok = env.ADMIN_PASSWORD ? await asesorTestToken(env) : null;
   const test_links = testTok ? Object.fromEntries(Object.entries(ASESORES).map(([k, a]) => [k, `${a.path}#o=${ASESOR_TEST_ORDER}&t=${testTok}`])) : null;
   const test_link = test_links?.galpon || null;
   let last_error = null;
   try { const le = await env.DB.prepare(`SELECT value FROM settings WHERE key = 'ai_last_error'`).first(); if (le) last_error = JSON.parse(le.value); } catch {}
-  return json({ config: cfg, defaults: ASESOR_DEFAULTS, openrouter: !!env.OPENROUTER_API_KEY, month, licenses: rows.results || [], test_link, test_links, last_error });
+  return json({ config: cfg, defaults: ASESOR_DEFAULTS, openrouter: !!env.OPENROUTER_API_KEY, month, licenses: lics, test_link, test_links, last_error });
 }
 
 // ── Admin auth check ─────────────────────────────────────────────────
@@ -4616,8 +4721,8 @@ const SEED_PRODUCTS = [
   },
   {
     slug: 'pack-galpon-metalico-3d-asesor-ia',
-    name: 'Pack Galpón Metálico 3D + Asesor IA de Galpones: Chat que Ajusta el Modelo 3D, Prepara la Solicitud de Cotización y Compara Presupuestos',
-    price: 59990,
+    name: 'Pack Galpón Metálico 3D + Asesor IA de Galpones (Mensual): Chat que Ajusta el Modelo 3D, Prepara la Solicitud de Cotización y Compara Presupuestos',
+    price: 39990,
     image: '/producto/pack-galpon-metalico-3d-asesor-ia.webp',
     category: 'Construcción',
     status: 'available',
@@ -4643,8 +4748,8 @@ const SEED_PRODUCTS = [
   },
   {
     slug: 'pack-tablero-electrico-3d-asesor-ia',
-    name: 'Pack Tablero Eléctrico 3D + Asesor IA de Tableros: Chat que Arma el Tablero según el RIC, Prepara la Solicitud de Cotización y Compara Presupuestos',
-    price: 59990,
+    name: 'Pack Tablero Eléctrico 3D + Asesor IA de Tableros (Mensual): Chat que Arma el Tablero según el RIC, Prepara la Solicitud de Cotización y Compara Presupuestos',
+    price: 39990,
     image: '/producto/pack-tablero-electrico-3d-asesor-ia.webp',
     category: 'Material Eléctrico',
     status: 'available',
@@ -8022,6 +8127,15 @@ async function ensureSchema(env) {
   for (const slug of RETIRED_PRODUCTS) {
     stmts.push(env.DB.prepare('DELETE FROM products WHERE slug = ?').bind(slug));
   }
+  // Una sola vez: los packs con asesor IA pasan a suscripción mensual ($39.990). Después el precio se cambia en el admin.
+  for (const slug of ASESOR_SLUGS) {
+    const p = SEED_PRODUCTS.find(x => x.slug === slug);
+    if (p) stmts.push(env.DB.prepare(
+      `UPDATE products SET price = ?, name = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%SZ','now')
+       WHERE slug = ? AND NOT EXISTS (SELECT 1 FROM settings WHERE key = 'mig_asesor_mensual_v1')`
+    ).bind(p.price, p.name, slug));
+  }
+  stmts.push(env.DB.prepare(`INSERT OR IGNORE INTO settings (key, value) VALUES ('mig_asesor_mensual_v1', '1')`));
   await env.DB.batch(stmts);
 }
 
@@ -8100,6 +8214,7 @@ export default {
       if (path === '/api/asesor/estado' && method === 'POST') return handleAsesorEstado(request, env);
       if (path === '/api/asesor/chat' && method === 'POST') return handleAsesorChat(request, env);
       if (path === '/api/asesor/recarga' && method === 'POST') return handleAsesorRecarga(request, env);
+      if (path === '/api/asesor/renovar' && method === 'POST') return handleAsesorRenovar(request, env);
 
       // Admin API routes
       if (path === '/api/admin/orders' && method === 'GET') return handleAdminOrders(request, env, url);

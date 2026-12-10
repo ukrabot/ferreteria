@@ -268,7 +268,7 @@ tr:hover td{background:rgba(15,23,42,.3)}
 
       <div class="settings-card" style="margin-top:16px">
         <h2>Asesores IA (galpones y tableros)</h2>
-        <p class="settings-help">Límites de uso de quienes compran el Pack Galpón 3D + Asesor IA o el Pack Tablero Eléctrico 3D + Asesor IA (cada licencia es una compra; si una orden trae los dos, su cuota se duplica), el modelo de OpenRouter y las recargas que pueden comprar con Flow o Mercado Pago. Los cambios se aplican en el siguiente mensaje.</p>
+        <p class="settings-help">Límites de uso de quienes compran el Pack Galpón 3D + Asesor IA o el Pack Tablero Eléctrico 3D + Asesor IA (cada licencia es una compra; si una orden trae los dos, su cuota se duplica), el modelo de OpenRouter, las recargas y la renovación mensual que pagan con Flow o Mercado Pago. Es mensual con pago manual: la compra trae 1 mes de IA y, si no renueva, el cliente sigue con el configurador 3D sin chat. Los cambios se aplican en el siguiente mensaje.</p>
         <div class="settings-preview" id="ai-status">Cargando…</div>
         <button type="button" id="ai-test" style="display:block;width:100%;margin:0 0 14px;padding:12px;border:0;border-radius:999px;background:#2563EB;color:#fff;font:inherit;font-weight:700;cursor:pointer" onclick="openAsesorTest('galpon')" disabled>🧪 Probar asesor de galpones</button>
         <button type="button" id="ai-test-tablero" style="display:block;width:100%;margin:0 0 14px;padding:12px;border:0;border-radius:999px;background:#2563EB;color:#fff;font:inherit;font-weight:700;cursor:pointer" onclick="openAsesorTest('tablero')" disabled>🧪 Probar asesor de tableros</button>
@@ -280,7 +280,7 @@ tr:hover td{background:rgba(15,23,42,.3)}
             <div><label for="ai-monthly">Tokens incluidos por mes</label><input id="ai-monthly" type="number" min="10000" step="10000" required></div>
             <div><label for="ai-daily">Mensajes por día</label><input id="ai-daily" type="number" min="1" step="1" required></div>
           </div>
-          <div><label for="ai-months">Meses de cuota mensual desde que el cliente activa el asesor</label><input id="ai-months" type="number" min="1" max="120" step="1" required></div>
+          <div><label for="ai-renew">Renovación de 1 mes (CLP por asesor). La compra del pack incluye 1 mes; al vencer queda solo el 3D hasta que renueva</label><input id="ai-renew" type="number" min="350" max="10000000" step="10" required></div>
           <div class="row2">
             <div><label for="ai-r1-tokens">Recarga 1: tokens</label><input id="ai-r1-tokens" type="number" min="10000" step="10000" required></div>
             <div><label for="ai-r1-price">Recarga 1: precio (CLP)</label><input id="ai-r1-price" type="number" min="350" step="10" required></div>
@@ -645,7 +645,7 @@ tr:hover td{background:rgba(15,23,42,.3)}
 
   // ── Asesor IA de Galpones ─────────────────────────────────────────
 
-  const AI_FIELDS = { 'ai-model': 'ai_model', 'ai-model-vision': 'ai_model_vision', 'ai-monthly': 'ai_monthly_tokens', 'ai-daily': 'ai_daily_messages', 'ai-months': 'ai_months',
+  const AI_FIELDS = { 'ai-model': 'ai_model', 'ai-model-vision': 'ai_model_vision', 'ai-monthly': 'ai_monthly_tokens', 'ai-daily': 'ai_daily_messages', 'ai-renew': 'ai_renew_price',
     'ai-r1-tokens': 'ai_r1_tokens', 'ai-r1-price': 'ai_r1_price', 'ai-r2-tokens': 'ai_r2_tokens', 'ai-r2-price': 'ai_r2_price' };
   const nf = n => Number(n || 0).toLocaleString('es-CL');
   let asesorTestLinks = {};
@@ -659,11 +659,11 @@ tr:hover td{background:rgba(15,23,42,.3)}
       : '❌ Falta la clave: en Cloudflare agrega el secreto <strong>OPENROUTER_API_KEY</strong> (Workers → ferreteria → Settings → Variables and Secrets). Sin ella el asesor no responde.';
     if (d.last_error) $('ai-status').innerHTML += `<div style="margin-top:8px;color:#fbbf24;font-size:.8rem;word-break:break-word">Último error de OpenRouter (${new Date(d.last_error.at).toLocaleString('es-CL')}, ${esc(d.last_error.model)}): ${esc(d.last_error.error)}</div>`;
     const rows = d.licenses || [];
-    $('ai-licenses').innerHTML = rows.length ? `<p class="settings-help" style="margin:10px 0 6px">Licencias (uso de ${esc(d.month)})</p>
+    $('ai-licenses').innerHTML = rows.length ? `<p class="settings-help" style="margin:10px 0 6px">Licencias (uso del mes de suscripción en curso)</p>
       <div style="overflow-x:auto"><table style="width:100%;font-size:.8rem;border-collapse:collapse">
-      <tr style="color:#94a3b8;text-align:left"><th>Orden</th><th>Cliente</th><th>Tokens mes</th><th>Msjs mes</th><th>Recargas</th><th>Vence</th></tr>
+      <tr style="color:#94a3b8;text-align:left"><th>Orden</th><th>Cliente</th><th>Tokens mes</th><th>Msjs mes</th><th>Recargas</th><th>Renov.</th><th>Vence</th></tr>
       ${rows.map(l => `<tr style="border-top:1px solid #334155"><td>${esc(l.order_number)}</td><td>${l.order_number === 'PRUEBA-ADMIN' ? 'Prueba (admin)' : esc(l.customer_name || '')}</td><td>${nf(l.month_total)}</td><td>${nf(l.month_messages)}</td>
-        <td>${nf(Math.max(0, l.bonus_total - l.bonus_used))} de ${nf(l.bonus_total)}</td><td>${new Date(l.expires_at).toLocaleDateString('es-CL')}</td></tr>`).join('')}
+        <td>${nf(Math.max(0, l.bonus_total - l.bonus_used))} de ${nf(l.bonus_total)}</td><td>${nf(l.renewals || 0)}</td><td style="color:${l.vigente ? '#86efac' : '#fca5a5'}">${new Date(l.expires_at).toLocaleDateString('es-CL')}${l.vigente ? '' : ' (vencido)'}</td></tr>`).join('')}
       </table></div>` : '<p class="settings-help" style="margin:10px 0 0">Aún no hay licencias activadas.</p>';
   }
   async function loadAsesor() {
