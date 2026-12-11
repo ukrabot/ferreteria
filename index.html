@@ -52,7 +52,7 @@
     "name": "Ferretería Ukra",
     "url": "https://www.ferreteriaukra.cl/",
     "logo": "https://www.ferreteriaukra.cl/assets/logo-ukra.png",
-    "sameAs": []
+    "sameAs": ["https://www.tiktok.com/@ferreteriaukra"]
   }
   </script>
 
@@ -1115,6 +1115,30 @@
       align-items: center;
       gap: 1.5rem;
     }
+    .hdr-tiktok {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-left: 1rem;
+      padding: 0.45rem 0.85rem 0.45rem 0.6rem;
+      border-radius: 999px;
+      background: #000;
+      border: 1px solid #334155;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: border-color .2s, transform .2s;
+    }
+    .hdr-tiktok:hover { border-color: #fe2c55; transform: translateY(-1px); }
+    /* Desktop: the header row is full, so TikTok goes in the top bar; on phones it sits next to the menu button. */
+    @media (min-width: 861px) { .hdr-tiktok { display: none; } }
+    .top-tiktok { display: inline-flex; align-items: center; gap: 6px; margin-left: 14px; padding: 2px 10px 2px 7px; border-radius: 999px; background: #000; border: 1px solid #334155; color: #fff; font-weight: 700; text-decoration: none; vertical-align: middle; }
+    .top-tiktok:hover { border-color: #fe2c55; }
+    .top-tiktok svg { width: 14px; height: 14px; fill: #fff; filter: drop-shadow(-1px -1px 0 #25f4ee) drop-shadow(1px 1px 0 #fe2c55); }
+    @media (max-width: 860px) { .top-tiktok { display: none; } }
+    .hdr-tiktok svg { width: 18px; height: 18px; fill: #fff; filter: drop-shadow(-1.2px -1.2px 0 #25f4ee) drop-shadow(1.2px 1.2px 0 #fe2c55); }
 
     nav ul {
       display: flex;
@@ -1157,7 +1181,8 @@
     }
 
     @media (max-width: 860px) {
-      .menu-toggle { display: block; }
+      .menu-toggle { display: block; order: 2; }
+      .hdr-tiktok { order: 1; margin-left: auto; margin-right: 0.5rem; padding: 0.45rem 0.6rem; }
       .nav-wrapper {
         display: none;
         width: 100%;
@@ -1556,6 +1581,7 @@
 
     @media (max-width: 600px) {
       .header-inner { padding: 0.75rem 1rem; }
+      .hdr-tiktok span { display: none; }
       .brand-logo { font-size: 1.15rem; gap: 0.5rem; }
       .brand-logo svg { width: 26px; height: 26px; }
       .top-bar { font-size: 0.75rem; line-height: 1.4; padding: 0.5rem 0.75rem; }
@@ -1618,6 +1644,7 @@
 
   <div class="top-bar">
     ⚙️ <span>Ferretería Ukra Blog Técnico:</span> Todo el conocimiento en ferretería, electricidad SEC, construcción y herramientas. <a href="#articulos" style="color:#F59E0B; text-decoration:underline; font-weight:600; margin-left:6px;">Explorar Artículos &rarr;</a>
+    <a class="top-tiktok" href="https://www.tiktok.com/@ferreteriaukra" target="_blank" rel="noopener" aria-label="Síguenos en TikTok: @ferreteriaukra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>Síguenos en TikTok</a>
   </div>
 
   <header>
@@ -1647,6 +1674,11 @@
           <input type="text" id="searchInput" placeholder="Buscar guía o artículo..." aria-label="Buscar artículos en el blog">
         </form>
       </div>
+
+      <a class="hdr-tiktok" href="https://www.tiktok.com/@ferreteriaukra" target="_blank" rel="noopener" aria-label="Síguenos en TikTok: @ferreteriaukra" title="Síguenos en TikTok">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+        <span>Síguenos</span>
+      </a>
     </div>
   </header>
 
@@ -4027,6 +4059,6 @@
   </script>
 
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"ae61dfe4f5f74fcfb1790774118682af","r":1}' crossorigin="anonymous"></script>
-<script src="/assets/cart.js?v=20261210b" defer></script>
+<script src="/assets/cart.js?v=20261211a" defer></script>
 </body>
 </html>

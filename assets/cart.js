@@ -916,6 +916,83 @@
     }
   }
 
+
+  // ── Physical product pages: "Síguenos en TikTok" after some time (set in /admin/) ──
+
+  const TIKTOK_URL = 'https://www.tiktok.com/@ferreteriaukra';
+
+  async function initTiktokNudge() {
+    const slug = window.location.pathname.split('/').filter(Boolean).pop().replace(/\.html$/, '');
+    if (!slug || isDigital(slug) || !document.querySelector('script[type="application/ld+json"]')) return;
+    if (![...document.querySelectorAll('script[type="application/ld+json"]')].some(s => /"@type"\s*:\s*"Product"/.test(s.textContent))) return;
+    const KEY = 'ukraTiktokNudge', FOLLOW = 'ukraTiktokFollow';
+    try { if (Date.now() - Number(localStorage.getItem(FOLLOW) || 0) < 365 * 864e5) return; } catch {}
+    // On/off, delay and days before showing it again come from /admin/ (Ajustes); defaults: on, 20 s, 7 days.
+    const cfg = await fetchJSON('/api/site-config', 4000);
+    if (cfg && cfg.tiktok_nudge === false) return;
+    const DELAY = (cfg && cfg.tiktok_nudge_seconds > 0 ? cfg.tiktok_nudge_seconds : 20) * 1000;
+    const DAYS = cfg && cfg.tiktok_nudge_days >= 0 ? cfg.tiktok_nudge_days : 7;
+    try { if (DAYS > 0 && Date.now() - Number(localStorage.getItem(KEY) || 0) < DAYS * 864e5) return; } catch {}
+
+    // Only time with the tab in view counts.
+    let visibleMs = 0, last = Date.now(), shown = false;
+    function tick() {
+      if (shown) return;
+      const now = Date.now();
+      if (document.visibilityState === 'visible') visibleMs += now - last;
+      last = now;
+      if (visibleMs >= DELAY && !document.querySelector('.ukra-modal-bg')) show();
+      else setTimeout(tick, 1000);
+    }
+    document.addEventListener('visibilitychange', () => { last = Date.now(); });
+    setTimeout(tick, 1000);
+
+    function show() {
+      shown = true;
+      const st = document.createElement('style');
+      st.textContent = `
+.ukra-tt{position:fixed;left:24px;bottom:24px;z-index:10001;width:340px;max-width:calc(100vw - 32px);background:#000;color:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.4);padding:18px;font-family:Inter,system-ui,sans-serif;border:1px solid #27272a;transform:translateY(24px);opacity:0;transition:transform .35s ease,opacity .35s ease}
+.ukra-tt.on{transform:none;opacity:1}
+.ukra-tt-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border:none;border-radius:50%;background:rgba(255,255,255,.1);color:#d4d4d8;font-size:18px;line-height:1;cursor:pointer}
+.ukra-tt-x:hover{background:rgba(255,255,255,.2);color:#fff}
+.ukra-tt-row{display:flex;gap:14px;align-items:center;padding-right:28px}
+.ukra-tt-ico{width:54px;height:54px;border-radius:14px;background:#18181b;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ukra-tt-ico svg{width:30px;height:30px;fill:#fff;filter:drop-shadow(-2px -2px 0 #25f4ee) drop-shadow(2px 2px 0 #fe2c55)}
+.ukra-tt-h{margin:0;font-size:1.08rem;font-weight:800;line-height:1.25}
+.ukra-tt-u{margin:2px 0 0;font-size:.88rem;font-weight:600;color:#a1a1aa}
+.ukra-tt-p{margin:12px 0 14px;font-size:.9rem;line-height:1.45;color:#d4d4d8}
+.ukra-tt-go{display:block;text-align:center;border-radius:999px;background:#fe2c55;color:#fff;font-weight:800;font-size:.95rem;padding:11px 16px;text-decoration:none}
+.ukra-tt-go:hover{background:#e11d48}
+.ukra-tt-no{display:block;width:100%;margin-top:8px;background:none;border:none;color:#a1a1aa;font-size:.85rem;font-weight:600;cursor:pointer;padding:4px}
+@media (max-width:600px){.ukra-tt{left:8px;right:8px;bottom:8px;width:auto;max-width:none}}`;
+      document.head.appendChild(st);
+      const el = document.createElement('div');
+      el.className = 'ukra-tt';
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-labelledby', 'ukra-tt-h');
+      el.innerHTML = `<button type="button" class="ukra-tt-x" aria-label="Cerrar">×</button>
+<div class="ukra-tt-row"><div class="ukra-tt-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></div>
+<div><p class="ukra-tt-h" id="ukra-tt-h">Síguenos en TikTok</p><p class="ukra-tt-u">@ferreteriaukra</p></div></div>
+<p class="ukra-tt-p">Mira los videos de Ferretería Ukra y entérate de lo nuevo en la tienda.</p>
+<a class="ukra-tt-go" href="${TIKTOK_URL}" target="_blank" rel="noopener">Seguir en TikTok</a>
+<button type="button" class="ukra-tt-no">Ahora no</button>`;
+      document.body.appendChild(el);
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
+      const close = () => {
+        try { localStorage.setItem(KEY, String(Date.now())); } catch {}
+        el.classList.remove('on'); setTimeout(() => el.remove(), 400); document.removeEventListener('keydown', onKey);
+      };
+      const onKey = e => { if (e.key === 'Escape') close(); };
+      document.addEventListener('keydown', onKey);
+      el.querySelector('.ukra-tt-x').onclick = close;
+      el.querySelector('.ukra-tt-no').onclick = close;
+      el.querySelector('.ukra-tt-go').addEventListener('click', () => {
+        try { localStorage.setItem(FOLLOW, String(Date.now())); } catch {}
+        close();
+      });
+    }
+  }
+
   // ── Init ──────────────────────────────────────────────────────────
 
   function init() {
@@ -923,7 +1000,7 @@
     createNavCart();
     initAddCartButtons();
     const path = window.location.pathname;
-    if (path.startsWith('/producto/')) initProductPage();
+    if (path.startsWith('/producto/')) { initProductPage(); initTiktokNudge(); }
     if (path.startsWith('/productos')) initCatalogPage();
     if (path.startsWith('/checkout')) initCheckoutPage();
     if (path.startsWith('/orden')) initOrderPage();

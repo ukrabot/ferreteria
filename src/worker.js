@@ -7797,21 +7797,26 @@ async function getSiteConfig(env) {
   try {
     const rows = await env.DB.prepare(
       `SELECT key, value FROM settings WHERE key IN ('pack_nudge', 'pack_nudge_seconds',
-        'pack_nudge2', 'pack_nudge2_seconds', 'pack_nudge2_title', 'pack_nudge2_text')`
+        'pack_nudge2', 'pack_nudge2_seconds', 'pack_nudge2_title', 'pack_nudge2_text',
+        'tiktok_nudge', 'tiktok_nudge_seconds', 'tiktok_nudge_days')`
     ).all();
     const v = Object.fromEntries((rows.results || []).map(r => [r.key, r.value]));
     // Pack notice in blog articles: on unless disabled, after 30 s by default.
     // Second notice: centered, shown when the reader closed the first one; on by default, 30 s later.
     const secs = parseInt(v.pack_nudge_seconds);
     const secs2 = parseInt(v.pack_nudge2_seconds);
+    // TikTok notice on physical product pages: on by default, after 20 s, again after 7 days if closed.
+    const tts = parseInt(v.tiktok_nudge_seconds), ttd = parseInt(v.tiktok_nudge_days);
     return {
+      tiktok_nudge: v.tiktok_nudge !== '0', tiktok_nudge_seconds: tts >= 5 && tts <= 600 ? tts : 20,
+      tiktok_nudge_days: ttd >= 0 && ttd <= 90 ? ttd : 7,
       pack_nudge: v.pack_nudge !== '0', pack_nudge_seconds: secs >= 5 && secs <= 600 ? secs : 30,
       pack_nudge2: v.pack_nudge2 !== '0', pack_nudge2_seconds: secs2 >= 5 && secs2 <= 600 ? secs2 : 30,
       pack_nudge2_title: v.pack_nudge2_title || NUDGE2_TITLE, pack_nudge2_text: v.pack_nudge2_text || NUDGE2_TEXT,
     };
   } catch {
     // settings table not created yet
-    return { pack_nudge: true, pack_nudge_seconds: 30,
+    return { tiktok_nudge: true, tiktok_nudge_seconds: 20, tiktok_nudge_days: 7, pack_nudge: true, pack_nudge_seconds: 30,
       pack_nudge2: true, pack_nudge2_seconds: 30, pack_nudge2_title: NUDGE2_TITLE, pack_nudge2_text: NUDGE2_TEXT };
   }
 }
@@ -8025,6 +8030,21 @@ async function handleAdminSettings(request, env) {
       `INSERT INTO settings (key, value) VALUES ('pack_nudge2_seconds', ?)
        ON CONFLICT(key) DO UPDATE SET value = excluded.value`
     ).bind(String(secs)));
+  }
+  if (data.tiktok_nudge !== undefined) {
+    updates.push(env.DB.prepare(
+      `INSERT INTO settings (key, value) VALUES ('tiktok_nudge', ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value`
+    ).bind(data.tiktok_nudge ? '1' : '0'));
+  }
+  for (const [key, min, max, label] of [['tiktok_nudge_seconds', 5, 600, 'Segundos inválidos: entre 5 y 600'], ['tiktok_nudge_days', 0, 90, 'Días inválidos: entre 0 y 90']]) {
+    if (data[key] === undefined) continue;
+    const n = parseInt(data[key]);
+    if (isNaN(n) || n < min || n > max) return err(label);
+    updates.push(env.DB.prepare(
+      `INSERT INTO settings (key, value) VALUES (?, ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value`
+    ).bind(key, String(n)));
   }
   for (const [key, max] of [['pack_nudge2_title', 90], ['pack_nudge2_text', 220]]) {
     if (data[key] === undefined) continue;

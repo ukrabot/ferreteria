@@ -342,6 +342,30 @@ tr:hover td{background:rgba(15,23,42,.3)}
       </div>
 
       <div class="settings-card" style="margin-top:16px">
+        <h2>Aviso «Síguenos en TikTok» en productos físicos</h2>
+        <p class="settings-help">En las fichas de productos físicos, cuando la persona lleva un rato mirando, aparece abajo a la izquierda un aviso con el botón «Seguir en TikTok» (@ferreteriaukra). No sale en packs digitales ni en productos 3D. Si toca «Seguir», no lo vuelve a ver en un año.</p>
+        <label class="switch-row">
+          <span class="switch">
+            <input type="checkbox" id="set-tt" onchange="saveTiktok(this.checked)">
+            <span class="slider"></span>
+          </span>
+          <span id="tt-label">Cargando…</span>
+        </label>
+        <form class="add-form" onsubmit="return saveTiktokTimes(event)" style="margin-top:14px">
+          <div>
+            <label for="set-tt-secs">Mostrar el aviso después de (segundos en la ficha)</label>
+            <input id="set-tt-secs" type="number" min="5" max="600" step="1" required placeholder="20">
+          </div>
+          <div>
+            <label for="set-tt-days">Si lo cierra, volver a mostrarlo después de (días)</label>
+            <input id="set-tt-days" type="number" min="0" max="90" step="1" required placeholder="7">
+          </div>
+          <button type="submit" class="submit-btn" id="tt-submit">Guardar tiempos</button>
+        </form>
+        <p class="settings-help" style="margin-top:12px;margin-bottom:0">Segundos: entre 5 y 600; solo cuenta el tiempo con la pestaña a la vista. Días: entre 0 y 90 (con 0 sale en cada ficha que visite). Los cambios se aplican en hasta 1 minuto.</p>
+      </div>
+
+      <div class="settings-card" style="margin-top:16px">
         <h2>Productos digitales</h2>
         <p class="settings-help">Sube aquí el archivo .zip que recibe el cliente. Se guarda en la base de datos (no en el sitio público) y se entrega con un enlace privado solo cuando Flow confirma el pago.</p>
         <div id="digital-list"><p class="settings-help">Cargando…</p></div>
@@ -494,8 +518,63 @@ tr:hover td{background:rgba(15,23,42,.3)}
       setNudgeUI(d.pack_nudge !== false);
       $('set-nudge-secs').value = d.pack_nudge_seconds || 30;
       setNudge2UI(d);
+      setTiktokUI(d);
     } catch {}
   }
+
+  // ── TikTok notice on physical product pages ───────────────────────
+
+  function setTiktokSwitch(on) {
+    $('set-tt').checked = on;
+    $('tt-label').textContent = on ? 'Aviso de TikTok activado' : 'Aviso de TikTok desactivado';
+    $('tt-label').style.color = on ? '#4ade80' : '#94a3b8';
+  }
+
+  function setTiktokUI(d) {
+    setTiktokSwitch(d.tiktok_nudge !== false);
+    $('set-tt-secs').value = d.tiktok_nudge_seconds || 20;
+    $('set-tt-days').value = d.tiktok_nudge_days ?? 7;
+  }
+
+  window.saveTiktok = async function(on) {
+    const box = $('set-tt');
+    box.disabled = true;
+    try {
+      const res = await apiFetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tiktok_nudge: on }),
+      });
+      const d = await res.json();
+      if (res.ok) {
+        setTiktokSwitch(d.tiktok_nudge !== false);
+        toast(d.tiktok_nudge !== false ? 'Aviso de TikTok activado' : 'Aviso de TikTok desactivado');
+      } else { setTiktokSwitch(!on); toast(d.error || 'Error al guardar', true); }
+    } catch { setTiktokSwitch(!on); toast('Error de conexión', true); }
+    box.disabled = false;
+  };
+
+  window.saveTiktokTimes = async function(e) {
+    e.preventDefault();
+    const tiktok_nudge_seconds = parseInt($('set-tt-secs').value);
+    const tiktok_nudge_days = parseInt($('set-tt-days').value);
+    if (isNaN(tiktok_nudge_seconds) || tiktok_nudge_seconds < 5 || tiktok_nudge_seconds > 600) { toast('Pon entre 5 y 600 segundos', true); return false; }
+    if (isNaN(tiktok_nudge_days) || tiktok_nudge_days < 0 || tiktok_nudge_days > 90) { toast('Pon entre 0 y 90 días', true); return false; }
+    const btn = $('tt-submit');
+    btn.disabled = true; btn.textContent = 'Guardando…';
+    try {
+      const res = await apiFetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tiktok_nudge_seconds, tiktok_nudge_days }),
+      });
+      const d = await res.json();
+      if (res.ok) { setTiktokUI(d); toast(`El aviso de TikTok saldrá a los ${d.tiktok_nudge_seconds} segundos`); }
+      else toast(d.error || 'Error al guardar', true);
+    } catch { toast('Error de conexión', true); }
+    btn.disabled = false; btn.textContent = 'Guardar tiempos';
+    return false;
+  };
 
   // ── Pack notice in blog articles ──────────────────────────────────
 
