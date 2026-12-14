@@ -742,6 +742,10 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Termitas y Xilófagos',
     filename: 'Pack-Termitas-Xilofagos-Ferreteria-Ukra.zip',
   },
+  'pack-bomba-de-calor-aerotermia-ahorro-estanque-excel': {
+    name: 'Pack Bomba de Calor',
+    filename: 'Pack-Bomba-de-Calor-Ferreteria-Ukra.zip',
+  },
   'pack-tabique-metalcon-configurador-3d': {
     name: 'Pack Tabique Metalcon 3D',
     filename: 'Pack-Tabique-Metalcon-3D-Ferreteria-Ukra.zip',
@@ -4700,6 +4704,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-bomba-de-calor-aerotermia-ahorro-estanque-excel',
+    name: 'Pack Bomba de Calor (Aerotermia): Planilla Excel de Agua Caliente, Estanque, Costo Mes a Mes vs Termo y Calefont, Retorno y Calefacción + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-bomba-de-calor-aerotermia-ahorro-estanque-excel.webp',
+    category: 'Gasfitería',
+    status: 'available',
+    sku: 'PACK-BOMBA-CALOR',
   },
   {
     slug: 'pack-tabique-metalcon-configurador-3d',
