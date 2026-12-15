@@ -742,6 +742,11 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Termitas y Xilófagos',
     filename: 'Pack-Termitas-Xilofagos-Ferreteria-Ukra.zip',
   },
+  'pack-hidropack-estanque-hidroneumatico-configurador-3d': {
+    name: 'Pack Hidropack 3D',
+    filename: 'Pack-Hidropack-3D-Ferreteria-Ukra.zip',
+    fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
+  },
   'pack-puesta-a-tierra-configurador-3d': {
     name: 'Pack Puesta a Tierra 3D',
     filename: 'Pack-Puesta-a-Tierra-3D-Ferreteria-Ukra.zip',
@@ -4744,6 +4749,15 @@ const SEED_PRODUCTS = [
     category: 'Material Eléctrico',
     status: 'available',
     sku: 'PACK-COLORES-3D',
+  },
+  {
+    slug: 'pack-hidropack-estanque-hidroneumatico-configurador-3d',
+    name: 'Pack Hidropack 3D: Configurador Interactivo de Bomba, Presostato y Estanque Hidroneumático con Agua Útil, Arranques por Hora, Precarga, Presión en la Ducha y Simulación de Consumo + Guía de Uso',
+    price: 7990,
+    image: '/producto/pack-hidropack-estanque-hidroneumatico-configurador-3d.webp',
+    category: 'Gasfitería',
+    status: 'available',
+    sku: 'PACK-HIDROPACK-3D',
   },
   {
     slug: 'pack-puesta-a-tierra-configurador-3d',
