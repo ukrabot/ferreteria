@@ -793,7 +793,9 @@ const MAX_FILE = 20 * 1024 * 1024;
 const MAX_DOWNLOADS = 25;
 const isDigital = slug => Object.prototype.hasOwnProperty.call(DIGITAL_PRODUCTS, slug);
 // Default shipping settings (editable from /admin/, stored in the settings table)
-const DEFAULT_SHIPPING = { shipping_cost: 3990, free_shipping_min: 19990 };
+// Flat rate by region; there is no free shipping.
+const DEFAULT_SHIPPING = { shipping_rm: 3990, shipping_regiones: 5990 };
+const isRegionRM = region => /metropolitana/i.test(String(region || ''));
 
 // ── Helpers ──────────────────────────────────────────────────────────
 
@@ -1440,8 +1442,9 @@ async function handleCheckout(request, env) {
   }
   let shipping = 0;
   if (physicalItems.length) {
-    shipping = shippingFor(physicalSubtotal, await getShippingSettings(env));
-    validatedItems.push({ slug: 'envio', name: shipping ? 'Envío' : 'Envío gratis', price: shipping, quantity: 1 });
+    if (!String(customer_region || '').trim()) return err('Selecciona tu región para calcular el envío');
+    shipping = shippingFor(customer_region, await getShippingSettings(env));
+    validatedItems.push({ slug: 'envio', name: isRegionRM(customer_region) ? 'Envío Región Metropolitana' : 'Envío a regiones', price: shipping, quantity: 1 });
   } else {
     validatedItems.push({ slug: 'envio', name: 'Descarga digital (sin envío)', price: 0, quantity: 1 });
   }
@@ -7780,7 +7783,7 @@ const SEED_PRODUCTS = [
 
 async function getShippingSettings(env) {
   const rows = await env.DB.prepare(
-    `SELECT key, value FROM settings WHERE key IN ('shipping_cost', 'free_shipping_min')`
+    `SELECT key, value FROM settings WHERE key IN ('shipping_rm', 'shipping_regiones')`
   ).all();
   const out = { ...DEFAULT_SHIPPING };
   for (const r of rows.results || []) {
@@ -7790,10 +7793,9 @@ async function getShippingSettings(env) {
   return out;
 }
 
-// free_shipping_min = 0 means free shipping is not offered
-function shippingFor(subtotal, cfg) {
-  if (cfg.free_shipping_min > 0 && subtotal >= cfg.free_shipping_min) return 0;
-  return cfg.shipping_cost;
+// Región Metropolitana pays shipping_rm; every other region pays shipping_regiones.
+function shippingFor(region, cfg) {
+  return isRegionRM(region) ? cfg.shipping_rm : cfg.shipping_regiones;
 }
 
 // GET /api/shipping (public): used by the checkout to show the right amounts
@@ -8069,7 +8071,7 @@ async function handleAdminSettings(request, env) {
        ON CONFLICT(key) DO UPDATE SET value = excluded.value`
     ).bind(key, t) : env.DB.prepare(`DELETE FROM settings WHERE key = ?`).bind(key));
   }
-  for (const key of ['shipping_cost', 'free_shipping_min']) {
+  for (const key of ['shipping_rm', 'shipping_regiones']) {
     if (data[key] === undefined) continue;
     const n = parseInt(data[key]);
     if (isNaN(n) || n < 0 || n > 10000000) return err('Monto inválido');

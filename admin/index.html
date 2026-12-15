@@ -238,15 +238,15 @@ tr:hover td{background:rgba(15,23,42,.3)}
         <form class="add-form" onsubmit="return saveShipping(event)">
           <div class="row2">
             <div>
-              <label for="set-cost">Costo de envío (CLP)</label>
-              <input id="set-cost" type="number" min="0" step="10" required placeholder="3990">
+              <label for="set-rm">Envío Región Metropolitana (CLP)</label>
+              <input id="set-rm" type="number" min="0" step="10" required placeholder="3990">
             </div>
             <div>
-              <label for="set-free">Envío gratis desde (CLP)</label>
-              <input id="set-free" type="number" min="0" step="10" required placeholder="19990">
+              <label for="set-reg">Envío resto de las regiones (CLP)</label>
+              <input id="set-reg" type="number" min="0" step="10" required placeholder="5990">
             </div>
           </div>
-          <p class="settings-help">Pon <strong>0</strong> en "Envío gratis desde" para no ofrecer envío gratis, o <strong>0</strong> en "Costo de envío" para que todo despacho sea gratis.</p>
+          <p class="settings-help">El cliente elige su región en el checkout y se cobra el envío que corresponda. No hay envío gratis. Los productos digitales no pagan envío.</p>
           <div class="settings-preview" id="set-preview"></div>
           <button type="submit" class="submit-btn" id="set-submit">Guardar</button>
         </form>
@@ -494,25 +494,21 @@ tr:hover td{background:rgba(15,23,42,.3)}
   // ── Shipping settings ─────────────────────────────────────────────
 
   function updateShippingPreview() {
-    const c = parseInt($('set-cost').value), m = parseInt($('set-free').value);
-    let txt;
-    if (isNaN(c) || isNaN(m)) txt = '';
-    else if (c === 0) txt = 'Todos los envíos serán gratis.';
-    else if (m === 0) txt = `Todas las compras pagan ${fmt(c)} de envío.`;
-    else txt = `Compras desde ${fmt(m)}: envío gratis. Compras menores: ${fmt(c)} de envío.`;
+    const rm = parseInt($('set-rm').value), rg = parseInt($('set-reg').value);
+    const txt = isNaN(rm) || isNaN(rg) ? '' : `Región Metropolitana: ${fmt(rm)} de envío. Resto de las regiones: ${fmt(rg)}.`;
     $('set-preview').textContent = txt;
     $('set-preview').style.display = txt ? 'block' : 'none';
   }
-  $('set-cost').addEventListener('input', updateShippingPreview);
-  $('set-free').addEventListener('input', updateShippingPreview);
+  $('set-rm').addEventListener('input', updateShippingPreview);
+  $('set-reg').addEventListener('input', updateShippingPreview);
 
   async function loadShipping() {
     try {
       const res = await apiFetch('/api/admin/settings');
       if (!res.ok) return;
       const d = await res.json();
-      $('set-cost').value = d.shipping_cost;
-      $('set-free').value = d.free_shipping_min;
+      $('set-rm').value = d.shipping_rm;
+      $('set-reg').value = d.shipping_regiones;
       updateShippingPreview();
       setDigitalPriceUI(d);
       setNudgeUI(d.pack_nudge !== false);
@@ -876,9 +872,9 @@ tr:hover td{background:rgba(15,23,42,.3)}
 
   window.saveShipping = async function(e) {
     e.preventDefault();
-    const shipping_cost = parseInt($('set-cost').value);
-    const free_shipping_min = parseInt($('set-free').value);
-    if (isNaN(shipping_cost) || shipping_cost < 0 || isNaN(free_shipping_min) || free_shipping_min < 0) {
+    const shipping_rm = parseInt($('set-rm').value);
+    const shipping_regiones = parseInt($('set-reg').value);
+    if (isNaN(shipping_rm) || shipping_rm < 0 || isNaN(shipping_regiones) || shipping_regiones < 0) {
       toast('Montos inválidos', true); return false;
     }
     const btn = $('set-submit');
@@ -887,12 +883,12 @@ tr:hover td{background:rgba(15,23,42,.3)}
       const res = await apiFetch('/api/admin/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ shipping_cost, free_shipping_min }),
+        body: JSON.stringify({ shipping_rm, shipping_regiones }),
       });
       const d = await res.json();
       if (res.ok) {
-        $('set-cost').value = d.shipping_cost;
-        $('set-free').value = d.free_shipping_min;
+        $('set-rm').value = d.shipping_rm;
+        $('set-reg').value = d.shipping_regiones;
         updateShippingPreview();
         toast('Precio de envío actualizado');
       } else toast(d.error || 'Error al guardar', true);

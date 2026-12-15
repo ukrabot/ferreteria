@@ -61,10 +61,11 @@
 
   // Shipping settings: defaults, replaced by /api/shipping (set in /admin/).
   // The server recalculates shipping at checkout, so these only drive the display.
-  const shippingCfg = { shipping_cost: 3990, free_shipping_min: 19990 };
-  function shippingFor(subtotal) {
-    if (shippingCfg.free_shipping_min > 0 && subtotal >= shippingCfg.free_shipping_min) return 0;
-    return shippingCfg.shipping_cost;
+  // Flat rate by region (Región Metropolitana or the rest of Chile); no free shipping.
+  const shippingCfg = { shipping_rm: 3990, shipping_regiones: 5990 };
+  function shippingFor(region) {
+    if (!region) return null;
+    return /metropolitana/i.test(region) ? shippingCfg.shipping_rm : shippingCfg.shipping_regiones;
   }
 
   function cartTotal() {
@@ -415,12 +416,15 @@
 
     fetch('/api/shipping').then(r => r.ok ? r.json() : null).then(cfg => {
       if (!cfg) return;
-      for (const k of ['shipping_cost', 'free_shipping_min']) {
+      for (const k of ['shipping_rm', 'shipping_regiones']) {
         const n = parseInt(cfg[k]);
         if (!isNaN(n) && n >= 0) shippingCfg[k] = n;
       }
       render();
     }).catch(() => {});
+    // Shipping depends on the region: recalculate when it changes.
+    const regSel = document.getElementById('customer_region');
+    if (regSel) regSel.addEventListener('change', () => render());
 
     function render() {
       const cart = getCart();
@@ -451,8 +455,10 @@
       const subtotal = cartTotal();
       const physical = cart.filter(i => !isDigital(i.slug));
       const digitalOnly = physical.length === 0;
-      const physSub = physicalTotal();
-      const shipping = digitalOnly ? 0 : shippingFor(physSub);
+      const regionEl = document.getElementById('customer_region');
+      const region = regionEl ? regionEl.value : '';
+      // null = region not chosen yet: the total shows without shipping until then.
+      const shipping = digitalOnly ? 0 : shippingFor(region);
       // Digital-only orders don't need a delivery address
       ['customer_address', 'customer_comuna', 'customer_region'].forEach(id => {
         const el = document.getElementById(id);
@@ -461,37 +467,26 @@
         if (group) group.style.display = digitalOnly ? 'none' : '';
         el.required = !digitalOnly;
       });
-      if (totalEl) totalEl.textContent = fmt(subtotal + shipping);
-      if (typeof refreshPay === 'function') refreshPay(digitalOnly, subtotal + shipping);
+      if (totalEl) totalEl.textContent = fmt(subtotal + (shipping || 0));
+      if (typeof refreshPay === 'function') refreshPay(digitalOnly, subtotal + (shipping || 0));
       const subEl = document.getElementById('checkout-subtotal');
       const shipEl = document.getElementById('checkout-shipping');
       const hintEl = document.getElementById('ship-hint');
       if (subEl) subEl.textContent = fmt(subtotal);
-      if (shipEl) shipEl.innerHTML = digitalOnly ? '<span class="free">No aplica</span>' : shipping ? fmt(shipping) : '<span class="free">Gratis</span>';
+      if (shipEl) shipEl.innerHTML = digitalOnly ? '<span class="free">No aplica</span>' : shipping === null ? '<small>Elige tu región</small>' : fmt(shipping);
       const noteEl = document.getElementById('ship-note');
       if (noteEl && digitalOnly) {
         noteEl.textContent = 'Producto digital: recibes el enlace de descarga apenas se confirme el pago.';
       } else if (noteEl) {
-        const { shipping_cost: c, free_shipping_min: m } = shippingCfg;
-        noteEl.textContent = !c ? 'Envío gratis en todas las compras.'
-          : m > 0 ? `Envío gratis en compras desde ${fmt(m)}. Bajo ese monto, el envío cuesta ${fmt(c)}.`
-          : `Envío a todo Chile: ${fmt(c)}.`;
+        noteEl.textContent = `Envío a la Región Metropolitana: ${fmt(shippingCfg.shipping_rm)}. Resto de las regiones: ${fmt(shippingCfg.shipping_regiones)}.`;
       }
       if (hintEl && digitalOnly) {
         hintEl.className = 'ship-hint';
         hintEl.textContent = '⬇️ Descarga inmediata después del pago';
       } else if (hintEl) {
-        const offersFree = shippingCfg.free_shipping_min > 0;
-        hintEl.style.display = (shipping && !offersFree) ? 'none' : '';
-        if (shipping && offersFree) {
-          const missing = shippingCfg.free_shipping_min - physSub;
-          const pct = Math.min(100, Math.round(physSub / shippingCfg.free_shipping_min * 100));
-          hintEl.className = 'ship-hint pending';
-          hintEl.innerHTML = `Te faltan <strong>${fmt(missing)}</strong> para tener envío gratis<div class="ship-bar"><span style="width:${pct}%"></span></div>`;
-        } else {
-          hintEl.className = 'ship-hint';
-          hintEl.textContent = '🚚 ¡Tu compra tiene envío gratis!';
-        }
+        hintEl.style.display = shipping === null ? '' : 'none';
+        hintEl.className = 'ship-hint pending';
+        hintEl.textContent = '🚚 Elige tu región abajo para sumar el envío al total.';
       }
 
       // Bind controls
