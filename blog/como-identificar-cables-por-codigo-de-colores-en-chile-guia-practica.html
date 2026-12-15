@@ -31,52 +31,119 @@
 
   <!-- Schema.org JSON-LD Markup -->
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "@id": "https://www.ferreteriaukra.cl/#website",
-        "url": "https://www.ferreteriaukra.cl/",
-        "name": "Ferretería Ukra Blog",
-        "inLanguage": "es"
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://www.ferreteriaukra.cl/#website",
+      "url": "https://www.ferreteriaukra.cl/",
+      "name": "Ferretería Ukra Blog",
+      "inLanguage": "es"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://www.ferreteriaukra.cl/blog/como-identificar-cables-por-codigo-de-colores-en-chile-guia-practica/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Inicio",
+          "item": "https://www.ferreteriaukra.cl/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Electricidad y Normativa",
+          "item": "https://www.ferreteriaukra.cl/#electricidad"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Código Colores Cables Chile",
+          "item": "https://www.ferreteriaukra.cl/blog/como-identificar-cables-por-codigo-de-colores-en-chile-guia-practica/"
+        }
+      ]
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://www.ferreteriaukra.cl/blog/como-identificar-cables-por-codigo-de-colores-en-chile-guia-practica/#article",
+      "isPartOf": {
+        "@id": "https://www.ferreteriaukra.cl/blog/como-identificar-cables-por-codigo-de-colores-en-chile-guia-practica/"
       },
-      {
-        "@type": "BreadcrumbList",
-        "@id": "https://www.ferreteriaukra.cl/blog/como-identificar-cables-por-codigo-de-colores-en-chile-guia-practica/#breadcrumb",
-        "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://www.ferreteriaukra.cl/" },
-          { "@type": "ListItem", "position": 2, "name": "Electricidad y Normativa", "item": "https://www.ferreteriaukra.cl/#electricidad" },
-          { "@type": "ListItem", "position": 3, "name": "Código Colores Cables Chile", "item": "https://www.ferreteriaukra.cl/blog/como-identificar-cables-por-codigo-de-colores-en-chile-guia-practica/" }
-        ]
-      },
-      {
-        "@type": "BlogPosting",
-        "@id": "https://www.ferreteriaukra.cl/blog/como-identificar-cables-por-codigo-de-colores-en-chile-guia-practica/#article",
-        "isPartOf": { "@id": "https://www.ferreteriaukra.cl/blog/como-identificar-cables-por-codigo-de-colores-en-chile-guia-practica/" },
-        "headline": "Código de colores de cables en Chile (RIC N°04): fase, neutro y tierra",
-        "description": "Código de colores de conductores en Chile según el Pliego RIC N°04 de la SEC, diferencias con los cordones importados y secciones mínimas.",
-        "inLanguage": "es",
-        "mainEntityOfPage": "https://www.ferreteriaukra.cl/blog/como-identificar-cables-por-codigo-de-colores-en-chile-guia-practica/",
-        "datePublished": "2026-07-19T09:00:00+00:00",
-        "dateModified": "2026-10-28T15:00:00+00:00",
-        "image": "https://images.pexels.com/photos/257736/pexels-photo-257736.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-        "keywords": "codigo de colores cables chile, RIC N 04, SEC chile, neutro blanco, fase azul negro rojo, tierra verde"
-      },
-      {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-          {"@type": "Question", "name": "¿Cuál es el código de colores de los cables en Chile?", "acceptedAnswer": {"@type": "Answer", "text": "Según el punto 5.32 del Pliego RIC N°04 de la SEC: fase 1 azul, fase 2 negro, fase 3 rojo, neutro y tierra de servicio blanco, y conductor de protección verde o verde/amarillo. En una casa monofásica la fase puede ser azul, negra o roja; el neutro es blanco y la tierra verde o verde/amarillo."}},
-          {"@type": "Question", "name": "¿El cable azul es fase o neutro?", "acceptedAnswer": {"@type": "Answer", "text": "En la instalación fija de una casa en Chile, el azul es fase (fase 1 según el RIC N°04). En los cordones de artefactos importados con código IEC, el azul es neutro. Por eso conviene conectar por función y medir con buscapolo antes de tocar."}},
-          {"@type": "Question", "name": "¿De qué color es el neutro en Chile?", "acceptedAnswer": {"@type": "Answer", "text": "Blanco. El RIC N°04 asigna el blanco al neutro y a la tierra de servicio. El verde y el verde/amarillo quedan reservados para el conductor de protección."}},
-          {"@type": "Question", "name": "¿Qué hago si mi casa tiene cables que no respetan el código de colores?", "acceptedAnswer": {"@type": "Answer", "text": "No asumas nada por el color: mide cada conductor con buscapolo o multímetro, márcalo en ambos extremos y pide a un instalador autorizado por la SEC que corrija la instalación si hay conductores mal identificados."}},
-          {"@type": "Question", "name": "¿Cuál es la diferencia entre tierra y neutro?", "acceptedAnswer": {"@type": "Answer", "text": "El neutro (blanco) es el conductor de retorno de la corriente en condiciones normales. La tierra de protección (verde o verde/amarillo) solo conduce cuando hay una falla de aislación. No deben unirse en las cajas de la instalación."}},
-          {"@type": "Question", "name": "¿Puedo instalar un enchufe nuevo yo mismo?", "acceptedAnswer": {"@type": "Answer", "text": "Las instalaciones eléctricas fijas deben ser ejecutadas por un instalador eléctrico autorizado por la SEC. Cambiar una tapa sin modificar conexiones es mantención menor, pero cablear, derivar circuitos o modificar cajas y tableros corresponde a un profesional autorizado."}}
-        ]
-      }
-    ]
-  }
+      "headline": "Código de colores de cables en Chile (RIC N°04): fase, neutro y tierra",
+      "description": "Código de colores de conductores en Chile según el Pliego RIC N°04 de la SEC, diferencias con los cordones importados y secciones mínimas.",
+      "inLanguage": "es",
+      "mainEntityOfPage": "https://www.ferreteriaukra.cl/blog/como-identificar-cables-por-codigo-de-colores-en-chile-guia-practica/",
+      "datePublished": "2026-07-19T09:00:00+00:00",
+      "dateModified": "2026-12-15T12:00:00-03:00",
+      "image": "https://images.pexels.com/photos/257736/pexels-photo-257736.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "keywords": "codigo de colores cables chile, RIC N 04, SEC chile, neutro blanco, fase azul negro rojo, tierra verde"
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Cuál es el código de colores de los cables en Chile?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Según el punto 5.32 del Pliego RIC N°04 de la SEC: fase 1 azul, fase 2 negro, fase 3 rojo, neutro y tierra de servicio blanco, y conductor de protección verde o verde/amarillo. En una casa monofásica la fase puede ser azul, negra o roja; el neutro es blanco y la tierra verde o verde/amarillo."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿El cable azul es fase o neutro?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "En la instalación fija de una casa en Chile, el azul es fase (fase 1 según el RIC N°04). En los cordones de artefactos importados con código IEC, el azul es neutro. Por eso conviene conectar por función y medir con buscapolo antes de tocar."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿De qué color es el neutro en Chile?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Blanco. El RIC N°04 asigna el blanco al neutro y a la tierra de servicio. El verde y el verde/amarillo quedan reservados para el conductor de protección."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué hago si mi casa tiene cables que no respetan el código de colores?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No asumas nada por el color: mide cada conductor con buscapolo o multímetro, márcalo en ambos extremos y pide a un instalador autorizado por la SEC que corrija la instalación si hay conductores mal identificados."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cuál es la diferencia entre tierra y neutro?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "El neutro (blanco) es el conductor de retorno de la corriente en condiciones normales. La tierra de protección (verde o verde/amarillo) solo conduce cuando hay una falla de aislación. No deben unirse en las cajas de la instalación."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Puedo instalar un enchufe nuevo yo mismo?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Las instalaciones eléctricas fijas deben ser ejecutadas por un instalador eléctrico autorizado por la SEC. Cambiar una tapa sin modificar conexiones es mantención menor, pero cablear, derivar circuitos o modificar cajas y tableros corresponde a un profesional autorizado."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Hay una herramienta para ver el código de colores en 3D?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sí. El Pack Código de Colores 3D trae un configurador que funciona sin internet: eliges el tipo de circuito, el largo, la potencia, la sección y el automático, y ves cada conductor con su color del RIC N°04 del tablero al enchufe. Revisa la sección mínima, que el automático no supere la capacidad del cable, la caída de tensión y el diámetro del tubo, y trae un buscapolo para identificar cables en una instalación sin colores."
+          }
+        }
+      ]
+    }
+  ]
+}
   </script>
 
   <!-- Embedded Stylesheet -->
@@ -616,7 +683,7 @@
 
           <div class="article-meta">
             <div><strong>Por Equipo Técnico Ferretería Ukra</strong> | Revisión de Normativa SEC</div>
-            <div><span>📅 Actualizado 28 Oct, 2026</span></div>
+            <div><span>📅 Actualizado 15 Dic, 2026</span></div>
             <div><span>⏱️ 6 min de lectura</span></div>
             <div style="margin-left:auto;">
               <a href="/" style="font-weight:600; color:var(--primary);">&larr; Volver al inicio</a>
@@ -661,6 +728,8 @@
                 </div>
               </div>
             </section>
+
+            <div class="notice" style="background:#EFF6FF;border:1px solid #FED7AA;border-left:4px solid #2563EB;padding:1.1rem 1.25rem;margin:1.5rem 0;border-radius:0 .75rem .75rem 0;color:#7C2D12;font-size:1rem;line-height:1.75"><strong style="color:#1E293B">¿Prefieres verlo en 3D?</strong> El <a href="/producto/pack-codigo-colores-cables-configurador-3d">Pack Código de Colores 3D</a> ($7.990) trae un configurador interactivo con reguladores: eliges el circuito (alumbrado, enchufes, equipo o trifásico), el largo, la potencia, la sección y el automático, y ves fase, neutro y tierra en 3D del tablero al enchufe con los colores del RIC N°04. Te avisa al instante si la sección, el automático, la caída de tensión o el tubo no cumplen, y trae un buscapolo para practicar en una instalación sin colores. <a href="/producto/pack-codigo-colores-cables-configurador-3d"><strong style="color:#1E293B">🧊 Ver el configurador 3D →</strong></a></div>
 
             <h2>La norma que rige en Chile: Pliego RIC N°04</h2>
 
@@ -714,39 +783,6 @@
             <p><strong>En una casa monofásica</strong> la fase puede ser azul, negra o roja (lo habitual es usar uno de esos colores para toda la fase), el neutro siempre es <strong>blanco</strong> y la tierra <strong>verde o verde/amarillo</strong>.</p>
 
             <p><strong>Nota crítica:</strong> el RIC N°04 (5.33) reserva el verde y el verde/amarillo <strong>exclusivamente para el conductor de protección</strong>. Nunca uses un cable verde como fase o neutro. Y para secciones sobre 21 mm² que solo se vendan en un color, el pliego exige marcar los conductores en los extremos y cada 5 m con pintura u otro método permanente, respetando el mismo código.</p>
-
-            <section id="cables-codigo-colores" aria-labelledby="cables-titulo" style="margin:2rem 0;padding:24px;border-radius:18px;background:linear-gradient(160deg,#FFF7ED,#FFFFFF);border:2px solid #FDBA74">
-              <p style="margin:0 0 6px;font-size:.8rem;font-weight:800;letter-spacing:.08em;color:#C2410C;text-transform:uppercase">Ferretería Ukra · Cables con el código RIC</p>
-              <h2 id="cables-titulo" style="margin:0 0 8px;font-size:1.45rem;color:#0F172A">Compra los cables de fase, neutro y tierra en el color correcto</h2>
-              <p style="margin:0 0 16px;color:#334155;font-size:1rem;line-height:1.7">Rollos de 100 m de <strong>2,5 mm²</strong>, la sección mínima para circuitos de enchufes, en cable <strong>libre de halógenos H07Z1-K</strong>: rojo para la fase, blanco para el neutro y verde para la tierra de protección.</p>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px">
-                <div style="background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
-                  <a href="/producto/cable-libre-halogenos-lsoh-2-5-mm2-100m"><img src="/producto/cable-libre-halogenos-lsoh-2-5-mm2-100m.webp" alt="Rollo de cable rojo 2,5 mm² libre de halógenos para fase" width="400" height="400" loading="lazy" style="width:100%;height:auto;border-radius:10px;background:#F8FAFC"></a>
-                  <span style="align-self:flex-start;background:#DC2626;color:#fff;border:1px solid #CBD5E1;border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:800">Fase · Rojo</span>
-                  <h3 style="margin:0;font-size:1rem;line-height:1.35"><a href="/producto/cable-libre-halogenos-lsoh-2-5-mm2-100m" style="color:#0F172A;text-decoration:none">Rojo 2,5 mm² H07Z1-K · 100 m</a></h3>
-                  <p style="margin:auto 0 0;font-size:1.3rem;font-weight:900;color:#0F172A">$89.990 <small style="font-size:.75rem;color:#64748B;font-weight:600">CLP</small></p>
-                  <button type="button" data-add-cart data-slug="cable-libre-halogenos-lsoh-2-5-mm2-100m" data-name="Cable Libre de Halógenos H07Z1-K 2,5 mm² Rojo 100 m MADECO" data-price="89990" data-image="/producto/cable-libre-halogenos-lsoh-2-5-mm2-100m.webp" style="background:#1E293B;color:#fff;border:none;border-radius:999px;padding:12px 20px;font-weight:800;font-size:.95rem;cursor:pointer;width:100%">🛒 Agregar</button>
-                </div>
-                <div style="background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
-                  <a href="/producto/cable-neutro-blanco-2-5-mm2-libre-halogenos-100m"><img src="/producto/cable-neutro-blanco-2-5-mm2-libre-halogenos-100m.webp" alt="Rollo de cable blanco 2,5 mm² libre de halógenos para neutro" width="400" height="400" loading="lazy" style="width:100%;height:auto;border-radius:10px;background:#F8FAFC"></a>
-                  <span style="align-self:flex-start;background:#FFFFFF;color:#0F172A;border:1px solid #CBD5E1;border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:800">Neutro · Blanco</span>
-                  <h3 style="margin:0;font-size:1rem;line-height:1.35"><a href="/producto/cable-neutro-blanco-2-5-mm2-libre-halogenos-100m" style="color:#0F172A;text-decoration:none">Blanco 2,5 mm² H07Z1-K · 100 m</a></h3>
-                  <p style="margin:auto 0 0;font-size:1.3rem;font-weight:900;color:#0F172A">$89.990 <small style="font-size:.75rem;color:#64748B;font-weight:600">CLP</small></p>
-                  <button type="button" data-add-cart data-slug="cable-neutro-blanco-2-5-mm2-libre-halogenos-100m" data-name="Cable Neutro Blanco 2,5 mm² Libre de Halógenos H07Z1-K 100 m MADECO" data-price="89990" data-image="/producto/cable-neutro-blanco-2-5-mm2-libre-halogenos-100m.webp" style="background:#1E293B;color:#fff;border:none;border-radius:999px;padding:12px 20px;font-weight:800;font-size:.95rem;cursor:pointer;width:100%">🛒 Agregar</button>
-                </div>
-                <div style="background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
-                  <a href="/producto/cable-tierra-verde-2-5-mm2-libre-halogenos-100m"><img src="/producto/cable-tierra-verde-2-5-mm2-libre-halogenos-100m.webp" alt="Rollo de cable verde 2,5 mm² libre de halógenos para tierra" width="400" height="400" loading="lazy" style="width:100%;height:auto;border-radius:10px;background:#F8FAFC"></a>
-                  <span style="align-self:flex-start;background:#16A34A;color:#fff;border:1px solid #CBD5E1;border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:800">Tierra · Verde</span>
-                  <h3 style="margin:0;font-size:1rem;line-height:1.35"><a href="/producto/cable-tierra-verde-2-5-mm2-libre-halogenos-100m" style="color:#0F172A;text-decoration:none">Verde 2,5 mm² H07Z1-K · 100 m</a></h3>
-                  <p style="margin:auto 0 0;font-size:1.3rem;font-weight:900;color:#0F172A">$89.990 <small style="font-size:.75rem;color:#64748B;font-weight:600">CLP</small></p>
-                  <button type="button" data-add-cart data-slug="cable-tierra-verde-2-5-mm2-libre-halogenos-100m" data-name="Cable Tierra Verde 2,5 mm² Libre de Halógenos H07Z1-K 100 m MADECO" data-price="89990" data-image="/producto/cable-tierra-verde-2-5-mm2-libre-halogenos-100m.webp" style="background:#1E293B;color:#fff;border:none;border-radius:999px;padding:12px 20px;font-weight:800;font-size:.95rem;cursor:pointer;width:100%">🛒 Agregar</button>
-                </div>
-              </div>
-              <div style="margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;align-items:center">
-                <p style="margin:0;color:#334155;font-size:.95rem"><strong>Los 3 rollos: $269.970</strong> · Envío a todo Chile.</p>
-                <button type="button" data-add-cart data-go-checkout data-items="[{&quot;slug&quot;: &quot;cable-libre-halogenos-lsoh-2-5-mm2-100m&quot;, &quot;name&quot;: &quot;Cable Libre de Halógenos H07Z1-K 2,5 mm² Rojo 100 m MADECO&quot;, &quot;price&quot;: 89990, &quot;image&quot;: &quot;/producto/cable-libre-halogenos-lsoh-2-5-mm2-100m.webp&quot;}, {&quot;slug&quot;: &quot;cable-neutro-blanco-2-5-mm2-libre-halogenos-100m&quot;, &quot;name&quot;: &quot;Cable Neutro Blanco 2,5 mm² Libre de Halógenos H07Z1-K 100 m MADECO&quot;, &quot;price&quot;: 89990, &quot;image&quot;: &quot;/producto/cable-neutro-blanco-2-5-mm2-libre-halogenos-100m.webp&quot;}, {&quot;slug&quot;: &quot;cable-tierra-verde-2-5-mm2-libre-halogenos-100m&quot;, &quot;name&quot;: &quot;Cable Tierra Verde 2,5 mm² Libre de Halógenos H07Z1-K 100 m MADECO&quot;, &quot;price&quot;: 89990, &quot;image&quot;: &quot;/producto/cable-tierra-verde-2-5-mm2-libre-halogenos-100m.webp&quot;}]" style="background:#D9381E;color:#fff;border:none;border-radius:999px;padding:12px 20px;font-weight:800;font-size:.95rem;cursor:pointer;width:100%">🛒 Agregar los 3 rollos al carrito</button>
-              </div>
-            </section>
 
             <h2>Instalación fija vs cordones de artefactos importados</h2>
 
@@ -933,6 +969,10 @@
 
             <p>Las instalaciones eléctricas fijas deben ser ejecutadas por un instalador eléctrico autorizado por la SEC. Cambiar una tapa sin modificar conexiones es mantención menor, pero cablear, derivar circuitos o modificar cajas y tableros corresponde a un profesional autorizado.</p>
 
+            <h3>¿Hay una herramienta para ver el código de colores en 3D?</h3>
+
+            <p>Sí. El <a href="/producto/pack-codigo-colores-cables-configurador-3d">Pack Código de Colores 3D</a> trae un configurador que funciona sin internet: eliges el tipo de circuito, el largo, la potencia, la sección y el automático, y ves cada conductor con su color del RIC N°04 del tablero al enchufe. Revisa la sección mínima, que el automático no supere la capacidad del cable, la caída de tensión y el diámetro del tubo, y trae un buscapolo para identificar cables en una instalación sin colores.</p>
+
             <h2>Conclusión</h2>
 
             <p>En la instalación fija de una casa en Chile el código es claro: <strong>fase azul, negro o rojo; neutro blanco; protección verde o verde/amarillo</strong>, según el punto 5.32 del RIC N°04. El código europeo de los cordones importados (marrón fase, azul neutro) es otro, y mezclar ambos es la causa de muchas conexiones equivocadas.</p>
@@ -974,6 +1014,12 @@
           <a href="/blog/como-identificar-fase-y-neutro-en-un-enchufe-guia-practica/" style="display:block; text-align:center; padding:0.65rem; background:#0057e7; color:#FFF; font-weight:700; border-radius:var(--radius-sm);">
             🔌 Identificar Fase y Neutro en Enchufe
           </a>
+        </div>
+
+        <div class="widget">
+          <h3 class="widget-title">🧊 Pack 3D</h3>
+          <p style="font-size:0.9rem; color:#475569; margin-bottom:1rem;">Configurador 3D con los colores del RIC N°04: sección, automático, caída de tensión, tubo y buscapolo.</p>
+          <a href="/producto/pack-codigo-colores-cables-configurador-3d" style="display:block; text-align:center; padding:0.65rem; background:#2563EB; color:#FFF; font-weight:700; border-radius:var(--radius-sm);">Ver el Pack Código de Colores 3D</a>
         </div>
 
         <div class="widget">
@@ -1038,6 +1084,6 @@
       });
     });
   </script>
-<script src="/assets/cart.js?v=20261214b" defer></script>
+<script src="/assets/cart.js?v=20261215a" defer></script>
 </body>
 </html>

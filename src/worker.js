@@ -742,6 +742,11 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Termitas y Xilófagos',
     filename: 'Pack-Termitas-Xilofagos-Ferreteria-Ukra.zip',
   },
+  'pack-codigo-colores-cables-configurador-3d': {
+    name: 'Pack Código de Colores 3D',
+    filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
+    fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
+  },
   'pack-bomba-de-calor-aerotermia-ahorro-estanque-excel': {
     name: 'Pack Bomba de Calor',
     filename: 'Pack-Bomba-de-Calor-Ferreteria-Ukra.zip',
@@ -4725,6 +4730,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TABIQUE-3D',
+  },
+  {
+    slug: 'pack-codigo-colores-cables-configurador-3d',
+    name: 'Pack Código de Colores de Cables 3D: Configurador Interactivo de Circuitos según el RIC N°04 con Sección, Protección, Caída de Tensión, Tubo y Buscapolo + Guía de Uso',
+    price: 7990,
+    image: '/producto/pack-codigo-colores-cables-configurador-3d.webp',
+    category: 'Material Eléctrico',
+    status: 'available',
+    sku: 'PACK-COLORES-3D',
   },
   {
     slug: 'pack-galpon-metalico-configurador-3d',
