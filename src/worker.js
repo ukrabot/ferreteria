@@ -742,6 +742,11 @@ const DIGITAL_PRODUCTS = {
     name: 'Pack Termitas y Xilófagos',
     filename: 'Pack-Termitas-Xilofagos-Ferreteria-Ukra.zip',
   },
+  'pack-puesta-a-tierra-configurador-3d': {
+    name: 'Pack Puesta a Tierra 3D',
+    filename: 'Pack-Puesta-a-Tierra-3D-Ferreteria-Ukra.zip',
+    fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
+  },
   'pack-codigo-colores-cables-configurador-3d': {
     name: 'Pack Código de Colores 3D',
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
@@ -4739,6 +4744,15 @@ const SEED_PRODUCTS = [
     category: 'Material Eléctrico',
     status: 'available',
     sku: 'PACK-COLORES-3D',
+  },
+  {
+    slug: 'pack-puesta-a-tierra-configurador-3d',
+    name: 'Pack Puesta a Tierra 3D: Configurador Interactivo de Barras Copperweld, Terreno y Separación con Resistencia Estimada, RIC N°06, Simulación de Falla y Medición con Telurómetro + Guía de Uso',
+    price: 7990,
+    image: '/producto/pack-puesta-a-tierra-configurador-3d.webp',
+    category: 'Material Eléctrico',
+    status: 'available',
+    sku: 'PACK-TIERRA-3D',
   },
   {
     slug: 'pack-galpon-metalico-configurador-3d',
