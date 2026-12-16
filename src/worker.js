@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-segundo-piso-fierros-de-espera-peso-permiso-excel': {
+    name: 'Pack Segundo Piso',
+    filename: 'Pack-Segundo-Piso-Ferreteria-Ukra.zip',
+  },
   'pack-bomba-de-calor-aerotermia-ahorro-estanque-excel': {
     name: 'Pack Bomba de Calor',
     filename: 'Pack-Bomba-de-Calor-Ferreteria-Ukra.zip',
@@ -4722,6 +4726,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-segundo-piso-fierros-de-espera-peso-permiso-excel',
+    name: 'Pack Segundo Piso: Planilla Excel de Fierros de Espera, Peso del Segundo Piso, Permiso DOM y Presupuesto + Guía de Diagnóstico + Checklist de Obra',
+    price: 7990,
+    image: '/producto/pack-segundo-piso-fierros-de-espera-peso-permiso-excel.webp',
+    category: 'Construcción',
+    status: 'available',
+    sku: 'PACK-SEGUNDO-PISO',
   },
   {
     slug: 'pack-bomba-de-calor-aerotermia-ahorro-estanque-excel',
