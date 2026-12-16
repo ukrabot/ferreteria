@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-casa-lista-segundo-piso-fierros-de-espera-excel': {
+    name: 'Pack Casa Lista para el Segundo Piso',
+    filename: 'Pack-Casa-Lista-Segundo-Piso-Ferreteria-Ukra.zip',
+  },
   'pack-segundo-piso-fierros-de-espera-peso-permiso-excel': {
     name: 'Pack Segundo Piso',
     filename: 'Pack-Segundo-Piso-Ferreteria-Ukra.zip',
@@ -4726,6 +4730,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-casa-lista-segundo-piso-fierros-de-espera-excel',
+    name: 'Pack Casa Lista para el Segundo Piso: Planilla Excel de Fierros de Espera, Cadena de Entrepiso y Materiales + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-casa-lista-segundo-piso-fierros-de-espera-excel.webp',
+    category: 'Construcción',
+    status: 'available',
+    sku: 'PACK-CASA-LISTA-2P',
   },
   {
     slug: 'pack-segundo-piso-fierros-de-espera-peso-permiso-excel',
