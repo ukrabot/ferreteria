@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-iluminacion-exterior-lumenes-solar-ip-excel': {
+    name: 'Pack Iluminación Exterior',
+    filename: 'Pack-Iluminacion-Exterior-Ferreteria-Ukra.zip',
+  },
   'pack-llave-mezcladora-compatibilidad-flexibles-instalacion-excel': {
     name: 'Pack Llave Mezcladora',
     filename: 'Pack-Llave-Mezcladora-Ferreteria-Ukra.zip',
@@ -4738,6 +4742,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-iluminacion-exterior-lumenes-solar-ip-excel',
+    name: 'Pack Iluminación Exterior: Planilla Excel de Lúmenes por Zona, Grado IP, Consumo, Luces Solares en Invierno, Caída de Tensión 12/24 V y Presupuesto + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-iluminacion-exterior-lumenes-solar-ip-excel.webp',
+    category: 'Material Eléctrico',
+    status: 'available',
+    sku: 'PACK-ILUM-EXTERIOR',
   },
   {
     slug: 'pack-llave-mezcladora-compatibilidad-flexibles-instalacion-excel',
