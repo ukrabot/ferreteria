@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-termometros-taller-emisividad-calibracion-excel': {
+    name: 'Pack Termómetros de Taller',
+    filename: 'Pack-Termometros-Taller-Ferreteria-Ukra.zip',
+  },
   'pack-casa-lista-segundo-piso-fierros-de-espera-excel': {
     name: 'Pack Casa Lista para el Segundo Piso',
     filename: 'Pack-Casa-Lista-Segundo-Piso-Ferreteria-Ukra.zip',
@@ -4730,6 +4734,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-termometros-taller-emisividad-calibracion-excel',
+    name: 'Pack Termómetros de Taller: Planilla Excel para Elegir Termómetro, Error Esperado, Emisividad, Punto Infrarrojo D:S, Verificación por Altitud y Registro de Precalentamiento + Guía + Hoja de Verificación',
+    price: 7990,
+    image: '/producto/pack-termometros-taller-emisividad-calibracion-excel.webp',
+    category: 'Herramientas',
+    status: 'available',
+    sku: 'PACK-TERMOMETROS',
   },
   {
     slug: 'pack-casa-lista-segundo-piso-fierros-de-espera-excel',
