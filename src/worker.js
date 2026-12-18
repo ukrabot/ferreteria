@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-llave-mezcladora-compatibilidad-flexibles-instalacion-excel': {
+    name: 'Pack Llave Mezcladora',
+    filename: 'Pack-Llave-Mezcladora-Ferreteria-Ukra.zip',
+  },
   'pack-termometros-taller-emisividad-calibracion-excel': {
     name: 'Pack Termómetros de Taller',
     filename: 'Pack-Termometros-Taller-Ferreteria-Ukra.zip',
@@ -4734,6 +4738,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-llave-mezcladora-compatibilidad-flexibles-instalacion-excel',
+    name: 'Pack Llave Mezcladora: Planilla Excel de Compatibilidad, Flexibles, Teflón, Materiales, Caudal, Diagnóstico de Goteo y Prueba de Filtraciones + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-llave-mezcladora-compatibilidad-flexibles-instalacion-excel.webp',
+    category: 'Gasfitería',
+    status: 'available',
+    sku: 'PACK-MEZCLADORA',
   },
   {
     slug: 'pack-termometros-taller-emisividad-calibracion-excel',
