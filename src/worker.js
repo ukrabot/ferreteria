@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-mampara-ducha-medidas-tipo-sellado-excel': {
+    name: 'Pack Mampara de Ducha',
+    filename: 'Pack-Mampara-de-Ducha-Ferreteria-Ukra.zip',
+  },
   'pack-lampara-colgante-altura-fijacion-cables-excel': {
     name: 'Pack Lámpara Colgante',
     filename: 'Pack-Lampara-Colgante-Ferreteria-Ukra.zip',
@@ -4762,6 +4766,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-mampara-ducha-medidas-tipo-sellado-excel',
+    name: 'Pack Mampara de Ducha: Planilla Excel de Medidas del Vano, Tipo de Mampara, Peso del Vidrio, Anclaje según Muro, Silicona, Presupuesto y Comparador de Cotizaciones + Guía + Ficha de Medidas',
+    price: 7990,
+    image: '/producto/pack-mampara-ducha-medidas-tipo-sellado-excel.webp',
+    category: 'Gasfitería',
+    status: 'available',
+    sku: 'PACK-MAMPARA-DUCHA',
   },
   {
     slug: 'pack-lampara-colgante-altura-fijacion-cables-excel',
