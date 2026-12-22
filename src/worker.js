@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-chimenea-gas-empotrada-nicho-ducto-consumo-excel': {
+    name: 'Pack Chimenea a Gas',
+    filename: 'Pack-Chimenea-a-Gas-Ferreteria-Ukra.zip',
+  },
   'pack-estufa-pellet-potencia-ducto-consumo-excel': {
     name: 'Pack Estufa a Pellet',
     filename: 'Pack-Estufa-a-Pellet-Ferreteria-Ukra.zip',
@@ -4778,6 +4782,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-chimenea-gas-empotrada-nicho-ducto-consumo-excel',
+    name: 'Pack Chimenea a Gas Empotrada: Planilla Excel de Tipo Permitido, Potencia, Medidas del Nicho, Ducto, Consumo de Gas Natural o Licuado, Presupuesto, Comparador de Cotizaciones y Control SEC + Guía + Ficha de Visita',
+    price: 7990,
+    image: '/producto/pack-chimenea-gas-empotrada-nicho-ducto-consumo-excel.webp',
+    category: 'Gasfitería',
+    status: 'available',
+    sku: 'PACK-CHIMENEA-GAS',
   },
   {
     slug: 'pack-estufa-pellet-potencia-ducto-consumo-excel',
