@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-revestimiento-fachada-siding-fibrocemento-materiales-excel': {
+    name: 'Pack Revestimiento de Fachada',
+    filename: 'Pack-Revestimiento-Fachada-Ferreteria-Ukra.zip',
+  },
   'pack-acoples-rapidos-racores-rosca-perfil-fugas-excel': {
     name: 'Pack Acoples Rápidos y Racores',
     filename: 'Pack-Acoples-Rapidos-Racores-Ferreteria-Ukra.zip',
@@ -4750,6 +4754,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-revestimiento-fachada-siding-fibrocemento-materiales-excel',
+    name: 'Pack Revestimiento de Fachada: Planilla Excel de Siding y Fibrocemento con Superficie, Materiales, Cámara Ventilada, Aislación y Comparador de Cotizaciones + Guía + Checklist de Obra',
+    price: 7990,
+    image: '/producto/pack-revestimiento-fachada-siding-fibrocemento-materiales-excel.webp',
+    category: 'Construcción',
+    status: 'available',
+    sku: 'PACK-FACHADA',
   },
   {
     slug: 'pack-acoples-rapidos-racores-rosca-perfil-fugas-excel',
