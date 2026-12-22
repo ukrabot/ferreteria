@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-porton-seccional-motor-medidas-cotizaciones-excel': {
+    name: 'Pack Portón Seccional',
+    filename: 'Pack-Porton-Seccional-Ferreteria-Ukra.zip',
+  },
   'pack-revestimiento-fachada-siding-fibrocemento-materiales-excel': {
     name: 'Pack Revestimiento de Fachada',
     filename: 'Pack-Revestimiento-Fachada-Ferreteria-Ukra.zip',
@@ -4754,6 +4758,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-porton-seccional-motor-medidas-cotizaciones-excel',
+    name: 'Pack Portón Seccional: Planilla Excel de Medidas del Vano, Peso y Motor, Duración de Resortes, Costos, Comparador de Cotizaciones y Mantención + Guía + Ficha de Medidas',
+    price: 7990,
+    image: '/producto/pack-porton-seccional-motor-medidas-cotizaciones-excel.webp',
+    category: 'Construcción',
+    status: 'available',
+    sku: 'PACK-PORTON-SECCIONAL',
   },
   {
     slug: 'pack-revestimiento-fachada-siding-fibrocemento-materiales-excel',
