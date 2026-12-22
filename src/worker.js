@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-estufa-pellet-potencia-ducto-consumo-excel': {
+    name: 'Pack Estufa a Pellet',
+    filename: 'Pack-Estufa-a-Pellet-Ferreteria-Ukra.zip',
+  },
   'pack-alisado-hormigon-helicoptero-regla-horario-excel': {
     name: 'Pack Alisado de Hormigón',
     filename: 'Pack-Alisado-de-Hormigon-Ferreteria-Ukra.zip',
@@ -4774,6 +4778,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-estufa-pellet-potencia-ducto-consumo-excel',
+    name: 'Pack Estufa a Pellet: Planilla Excel de Potencia por m², Distancias, Ducto de Humos, Consumo y Sacos al Mes, Diagnóstico, Presupuesto, Comparador de Cotizaciones y Mantención + Guía + Ficha de Instalación',
+    price: 7990,
+    image: '/producto/pack-estufa-pellet-potencia-ducto-consumo-excel.webp',
+    category: 'Construcción',
+    status: 'available',
+    sku: 'PACK-ESTUFA-PELLET',
   },
   {
     slug: 'pack-alisado-hormigon-helicoptero-regla-horario-excel',
