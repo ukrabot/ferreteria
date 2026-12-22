@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-acoples-rapidos-racores-rosca-perfil-fugas-excel': {
+    name: 'Pack Acoples Rápidos y Racores',
+    filename: 'Pack-Acoples-Rapidos-Racores-Ferreteria-Ukra.zip',
+  },
   'pack-pvc-o-ppr-elegir-tuberia-presion-costos-excel': {
     name: 'Pack PVC o PPR',
     filename: 'Pack-PVC-o-PPR-Ferreteria-Ukra.zip',
@@ -4746,6 +4750,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-acoples-rapidos-racores-rosca-perfil-fugas-excel',
+    name: 'Pack Acoples Rápidos y Racores: Planilla Excel para Identificar Rosca NPT o BSP y Perfil de Acople, Ordenar el Taller, Medir Fugas de Aire y Calcular la Manguera + Guía + Ficha de Taller',
+    price: 7990,
+    image: '/producto/pack-acoples-rapidos-racores-rosca-perfil-fugas-excel.webp',
+    category: 'Herramientas',
+    status: 'available',
+    sku: 'PACK-ACOPLES',
   },
   {
     slug: 'pack-pvc-o-ppr-elegir-tuberia-presion-costos-excel',
