@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-alisado-hormigon-helicoptero-regla-horario-excel': {
+    name: 'Pack Alisado de Hormigón',
+    filename: 'Pack-Alisado-de-Hormigon-Ferreteria-Ukra.zip',
+  },
   'pack-impermeabilizante-ladrillo-vista-litros-diagnostico-excel': {
     name: 'Pack Impermeabilizante Ladrillo',
     filename: 'Pack-Impermeabilizante-Ladrillo-Ferreteria-Ukra.zip',
@@ -4770,6 +4774,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-alisado-hormigon-helicoptero-regla-horario-excel',
+    name: 'Pack Alisado de Hormigón: Planilla Excel de Regla Vibradora y Helicóptero, Cantidad de Máquinas, Horario del Vaciado, Juntas, Defectos, Costos y Comparador de Arriendos + Guía + Hoja de Obra',
+    price: 7990,
+    image: '/producto/pack-alisado-hormigon-helicoptero-regla-horario-excel.webp',
+    category: 'Construcción',
+    status: 'available',
+    sku: 'PACK-ALISADO-HORMIGON',
   },
   {
     slug: 'pack-impermeabilizante-ladrillo-vista-litros-diagnostico-excel',
