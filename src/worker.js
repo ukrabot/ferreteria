@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-pvc-o-ppr-elegir-tuberia-presion-costos-excel': {
+    name: 'Pack PVC o PPR',
+    filename: 'Pack-PVC-o-PPR-Ferreteria-Ukra.zip',
+  },
   'pack-iluminacion-exterior-lumenes-solar-ip-excel': {
     name: 'Pack Iluminación Exterior',
     filename: 'Pack-Iluminacion-Exterior-Ferreteria-Ukra.zip',
@@ -4742,6 +4746,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-pvc-o-ppr-elegir-tuberia-presion-costos-excel',
+    name: 'Pack PVC o PPR: Planilla Excel para Elegir Tubería por Tramo, Presión según Temperatura, Dilatación, Diámetro Real, Costos y Prueba de Presión + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-pvc-o-ppr-elegir-tuberia-presion-costos-excel.webp',
+    category: 'Gasfitería',
+    status: 'available',
+    sku: 'PACK-PVC-PPR',
   },
   {
     slug: 'pack-iluminacion-exterior-lumenes-solar-ip-excel',
