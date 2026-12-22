@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-lampara-colgante-altura-fijacion-cables-excel': {
+    name: 'Pack Lámpara Colgante',
+    filename: 'Pack-Lampara-Colgante-Ferreteria-Ukra.zip',
+  },
   'pack-porton-seccional-motor-medidas-cotizaciones-excel': {
     name: 'Pack Portón Seccional',
     filename: 'Pack-Porton-Seccional-Ferreteria-Ukra.zip',
@@ -4758,6 +4762,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-lampara-colgante-altura-fijacion-cables-excel',
+    name: 'Pack Lámpara Colgante: Planilla Excel de Altura del Cable, Tamaño y Cantidad, Fijación al Techo según Peso, Conexión de Cables por Color, Lúmenes y Presupuesto + Guía + Checklist',
+    price: 7990,
+    image: '/producto/pack-lampara-colgante-altura-fijacion-cables-excel.webp',
+    category: 'Electricidad',
+    status: 'available',
+    sku: 'PACK-LAMPARA-COLGANTE',
   },
   {
     slug: 'pack-porton-seccional-motor-medidas-cotizaciones-excel',
