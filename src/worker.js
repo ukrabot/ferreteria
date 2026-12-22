@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-impermeabilizante-ladrillo-vista-litros-diagnostico-excel': {
+    name: 'Pack Impermeabilizante Ladrillo',
+    filename: 'Pack-Impermeabilizante-Ladrillo-Ferreteria-Ukra.zip',
+  },
   'pack-mampara-ducha-medidas-tipo-sellado-excel': {
     name: 'Pack Mampara de Ducha',
     filename: 'Pack-Mampara-de-Ducha-Ferreteria-Ukra.zip',
@@ -4766,6 +4770,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-impermeabilizante-ladrillo-vista-litros-diagnostico-excel',
+    name: 'Pack Impermeabilizante para Ladrillo a la Vista: Planilla Excel de Diagnóstico, Superficie, Litros y Envases, Limpieza de Salitre, Fecha de Aplicación, Presupuesto y Comparador de Cotizaciones + Guía + Checklist de Obra',
+    price: 7990,
+    image: '/producto/pack-impermeabilizante-ladrillo-vista-litros-diagnostico-excel.webp',
+    category: 'Construcción',
+    status: 'available',
+    sku: 'PACK-IMPERMEABILIZANTE-LADRILLO',
   },
   {
     slug: 'pack-mampara-ducha-medidas-tipo-sellado-excel',
