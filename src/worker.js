@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-liquido-frenos-dot-diagnostico-vencimiento-excel': {
+    name: 'Pack Líquido de Frenos',
+    filename: 'Pack-Liquido-de-Frenos-Ferreteria-Ukra.zip',
+  },
   'pack-chimenea-gas-empotrada-nicho-ducto-consumo-excel': {
     name: 'Pack Chimenea a Gas',
     filename: 'Pack-Chimenea-a-Gas-Ferreteria-Ukra.zip',
@@ -4782,6 +4786,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-liquido-frenos-dot-diagnostico-vencimiento-excel',
+    name: 'Pack Líquido de Frenos: Planilla Excel de Diagnóstico, Tipo DOT Compatible, Vencimiento por Fecha y Kilómetros, Lectura del Tester, Litros y Costo, Comparador de Talleres e Historial + Guía + Ficha de Control',
+    price: 7990,
+    image: '/producto/pack-liquido-frenos-dot-diagnostico-vencimiento-excel.webp',
+    category: 'Herramientas',
+    status: 'available',
+    sku: 'PACK-LIQUIDO-FRENOS',
   },
   {
     slug: 'pack-chimenea-gas-empotrada-nicho-ducto-consumo-excel',
