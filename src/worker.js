@@ -8036,6 +8036,15 @@ const SEED_PRODUCTS = [
     status: 'available',
     sku: '110236075',
   },
+  {
+    slug: 'controlador-electronico-presion-bomba-110261067',
+    name: 'Controlador electrónico de presión para bomba de agua con protección en seco BESTFLOW',
+    price: 32990,
+    image: '/producto/controlador-electronico-presion-bomba-110261067.webp',
+    category: 'Bombas de Agua',
+    status: 'available',
+    sku: '110261067',
+  },
 ];
 
 // ── Shipping settings ────────────────────────────────────────────────
