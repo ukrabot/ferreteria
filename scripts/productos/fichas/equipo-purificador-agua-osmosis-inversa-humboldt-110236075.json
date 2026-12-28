@@ -1,0 +1,78 @@
+{
+  "slug": "equipo-purificador-agua-osmosis-inversa-humboldt-110236075",
+  "nombre": "Equipo Purificador de Agua por Ósmosis Inversa Humboldt blanco",
+  "titulo_h1": "Equipo Purificador de Agua por Ósmosis Inversa Humboldt",
+  "titulo_corto": "Purificador de Agua Ósmosis Inversa Humboldt",
+  "marca": "Humboldt",
+  "sku": "110236075",
+  "precio": 153990,
+  "categoria": "gasfiteria",
+  "subcategoria": "Filtros y purificadores de agua",
+  "color": "Blanco",
+  "disponible": true,
+
+  "seo_titulo": "Purificador de Agua Ósmosis Inversa Humboldt",
+  "meta_descripcion": "Compra el purificador de agua por ósmosis inversa Humboldt a {precio}. Instalación bajo el lavaplatos, agua filtrada en su propia llave. Envío a todo Chile.",
+  "og_descripcion": "Agua filtrada en tu cocina con el purificador por ósmosis inversa Humboldt, de instalación bajo el lavaplatos. Envíos a todo Chile.",
+  "descripcion": "Purificador de agua por ósmosis inversa Humboldt, de color blanco y para instalar bajo el lavaplatos. Según la ficha del fabricante, su filtro elimina sedimentos, cloro, minerales, metales pesados, virus y bacterias. La carcasa es de polipropileno y el recambio de filtros es sencillo.",
+  "lede": "¿Quieres **agua pura** en tu cocina sin cargar bidones? Este **purificador por ósmosis inversa Humboldt** se instala **bajo el lavaplatos** y entrega agua filtrada desde su propia llave, todo desde la comodidad de tu hogar.",
+
+  "fotos": [
+    {"url": "https://media.falabella.com/sodimacCL/3561348_01/w=1500,h=1500,fit=cover", "alt": "Purificador de agua por ósmosis inversa Humboldt blanco, con tanque, membrana y llave de salida", "miniatura": "Ver purificador completo"},
+    {"url": "https://media.falabella.com/sodimacCL/3561348_21/w=1500,h=1500,fit=cover", "alt": "Acercamiento al cuerpo de filtros del purificador Humboldt, con etiqueta de ósmosis inversa", "miniatura": "Ver filtros de cerca"},
+    {"url": "https://media.falabella.com/sodimacCL/3561348_22/w=1500,h=1500,fit=cover", "alt": "Tanque de ósmosis y membrana del purificador Humboldt", "miniatura": "Ver tanque y membrana"}
+  ],
+
+  "especificaciones": [
+    ["Marca", "Humboldt"],
+    ["Tipo", "Purificador de agua por ósmosis inversa"],
+    ["Color", "Blanco"],
+    ["Instalación", "Bajo el lavaplatos"],
+    ["Material de la carcasa", "Polipropileno"],
+    ["Elimina", "Sedimentos, cloro, minerales, metales pesados, virus y bacterias (según el fabricante)"]
+  ],
+  "confianza": [
+    {"titulo": "💧 Agua purificada", "detalle": "Ósmosis inversa bajo el lavaplatos"},
+    {"titulo": "🚰 Sin bidones", "detalle": "Agua filtrada desde su llave propia"},
+    {"titulo": "🚚 Envío a todo Chile", "detalle": "Despacho a domicilio o retiro"},
+    {"titulo": "🛡️ Garantía de la tienda", "detalle": "Cobertura por 6 meses"}
+  ],
+
+  "secciones": [
+    {
+      "id": "para-que-sirve",
+      "titulo": "¿Para qué sirve un purificador por ósmosis inversa?",
+      "indice": "¿Para qué sirve?",
+      "bloques": [
+        {"p": "Reduce sedimentos, cloro, minerales y metales pesados del agua de la red, para beber y cocinar con agua más limpia. Según la ficha del fabricante, también elimina virus y bacterias."},
+        {"lista": ["Agua para beber y preparar comidas", "Bebidas e infusiones", "Alternativa a comprar bidones de agua"]}
+      ]
+    },
+    {
+      "id": "instalacion",
+      "titulo": "Instalación y cuidado",
+      "indice": "Instalación",
+      "bloques": [
+        {"p": "El equipo se instala bajo el lavaplatos. La conexión al agua la debe revisar un gasfíter antes de usarlo."},
+        {"pasos": ["Revisa en la caja que estén todos los componentes y el tanque.", "Conecta la entrada de agua con su llave de paso.", "Revisa que no haya fugas en las conexiones antes de usar el agua."]},
+        {"advertencia": "No uses el agua si notas fugas en las conexiones. Corta el paso de agua y revisa las uniones antes de seguir."}
+      ]
+    }
+  ],
+
+  "faq": [
+    {"pregunta": "¿Dónde se instala el purificador?", "respuesta": "Bajo el lavaplatos, con su propia llave de salida."},
+    {"pregunta": "¿Cada cuánto se cambian los filtros?", "respuesta": "Depende del uso y de la calidad del agua. Revisa la indicación del fabricante en el manual del equipo."},
+    {"pregunta": "¿Hacen envíos a regiones?", "respuesta": "Sí, despachamos a todo Chile. Puedes comprar en línea o escribirnos por WhatsApp."}
+  ],
+  "aviso_final": "Los precios incluyen IVA. Revisa las especificaciones en la etiqueta del equipo antes de comprar.",
+
+  "lateral": {"etiqueta": "Purificador Humboldt", "titulo": "Ósmosis inversa bajo el lavaplatos", "texto": "Agua filtrada para beber y cocinar. Garantía de la tienda de 6 meses."},
+  "relacionados": ["flexible-agua-1-2-hi-hi-50-cm-humboldt", "llave-de-paso-1-2-hi-bronce-nibsa"],
+  "tarjeta": {
+    "titulo": "Purificador de Agua Ósmosis Inversa Humboldt",
+    "extracto": "Agua filtrada bajo el lavaplatos: elimina sedimentos, cloro y metales pesados según el fabricante. Humboldt, color blanco, envío a todo Chile.",
+    "alt": "Purificador de agua por ósmosis inversa Humboldt blanco",
+    "etiqueta": "Gasfitería"
+  }
+}
