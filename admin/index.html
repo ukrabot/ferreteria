@@ -219,12 +219,13 @@ tr:hover td{background:rgba(15,23,42,.3)}
               <th>SKU</th>
               <th>Categoría</th>
               <th>Precio</th>
+              <th>Stock</th>
               <th>Estado</th>
               <th>Actualizado</th>
             </tr>
           </thead>
           <tbody id="products-body">
-            <tr><td colspan="7" class="empty-msg">Cargando…</td></tr>
+            <tr><td colspan="8" class="empty-msg">Cargando…</td></tr>
           </tbody>
         </table>
       </div>
@@ -927,14 +928,14 @@ tr:hover td{background:rgba(15,23,42,.3)}
 
   async function loadProducts() {
     const body = $('products-body');
-    body.innerHTML = '<tr><td colspan="7" class="empty-msg">Cargando…</td></tr>';
+    body.innerHTML = '<tr><td colspan="8" class="empty-msg">Cargando…</td></tr>';
     try {
       const res = await apiFetch('/api/admin/products');
       const d = await res.json();
       allProducts = d.products || [];
       renderProducts();
     } catch {
-      body.innerHTML = '<tr><td colspan="7" class="empty-msg">Error al cargar productos. Recarga la página.</td></tr>';
+      body.innerHTML = '<tr><td colspan="8" class="empty-msg">Error al cargar productos. Recarga la página.</td></tr>';
     }
   }
 
@@ -952,7 +953,7 @@ tr:hover td{background:rgba(15,23,42,.3)}
     }
 
     if (!filtered.length) {
-      body.innerHTML = '<tr><td colspan="7" class="empty-msg">No hay productos</td></tr>';
+      body.innerHTML = '<tr><td colspan="8" class="empty-msg">No hay productos</td></tr>';
       return;
     }
 
@@ -977,8 +978,14 @@ tr:hover td{background:rgba(15,23,42,.3)}
             <button class="save-btn" onclick="savePrice('${esc(p.slug)}')">Guardar</button>
           </div>
         </td>
+        <td>${p.digital ? '<span style="font-size:.75rem;color:#64748b">Digital, sin límite</span>' : `
+          <div class="inline-edit">
+            <input type="number" id="stock-${esc(p.slug)}" value="${p.stock ?? ''}" min="0" max="99999" step="1" aria-label="Stock de ${esc(p.name)}" style="width:70px">
+            <button class="save-btn" onclick="saveStock('${esc(p.slug)}')">Guardar</button>
+          </div>`}
+        </td>
         <td>
-          <select class="status-select" onchange="saveStatus('${esc(p.slug)}', this.value)">
+          <select class="status-select" id="status-${esc(p.slug)}" onchange="saveStatus('${esc(p.slug)}', this.value)">
             <option value="available"${p.status==='available' ? ' selected' : ''}>✅ Disponible</option>
             <option value="agotado"${p.status==='agotado' ? ' selected' : ''}>🔴 Agotado</option>
             <option value="no_disponible"${p.status==='no_disponible' ? ' selected' : ''}>⚫ No disponible</option>
@@ -1035,7 +1042,27 @@ tr:hover td{background:rgba(15,23,42,.3)}
     } catch { toast('Error de conexión', true); }
   };
 
+  window.saveStock = async function(slug) {
+    const value = $('stock-' + slug).value.trim();
+    if (!/^\d{1,5}$/.test(value)) { toast('Escribe un número entero desde 0', true); return; }
+    try {
+      const res = await apiFetch(`/api/admin/products/${slug}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ stock: Number(value) }),
+      });
+      const d = await res.json();
+      if (!res.ok) { toast(d.error || 'Error', true); return; }
+      const idx = allProducts.findIndex(p => p.slug === slug);
+      if (idx >= 0) allProducts[idx] = d;
+      $('stock-' + slug).value = d.stock;
+      $('status-' + slug).value = d.status;
+      toast(d.status === 'agotado' ? 'Stock 0: queda agotado en la tienda' : `Stock actualizado: ${d.stock}`);
+    } catch { toast('Error de conexión', true); }
+  };
+
   window.saveStatus = async function(slug, status) {
+    const undo = () => { $('status-' + slug).value = (allProducts.find(p => p.slug === slug) || {}).status || status; };
     try {
       const res = await apiFetch(`/api/admin/products/${slug}`, {
         method: 'PUT',
@@ -1051,8 +1078,9 @@ tr:hover td{background:rgba(15,23,42,.3)}
       } else {
         const e = await res.json();
         toast(e.error || 'Error', true);
+        undo();
       }
-    } catch { toast('Error de conexión', true); }
+    } catch { toast('Error de conexión', true); undo(); }
   };
 
   // Product filters
@@ -1237,6 +1265,8 @@ tr:hover td{background:rgba(15,23,42,.3)}
         </div>
         <label for="ap-image">URL imagen</label>
         <input id="ap-image" type="text" placeholder="/producto/mi-producto.webp">
+        <label for="ap-stock">Stock (unidades)</label>
+        <input id="ap-stock" type="number" min="0" max="99999" step="1" value="5" required>
         <label for="ap-status">Estado</label>
         <select id="ap-status">
           <option value="available">✅ Disponible</option>
@@ -1278,6 +1308,7 @@ tr:hover td{background:rgba(15,23,42,.3)}
       image: $('ap-image').value.trim(),
       category: $('ap-category').value.trim(),
       status: $('ap-status').value,
+      stock: $('ap-stock').value.trim(),
       sku: $('ap-sku').value.trim(),
     };
 

@@ -25,9 +25,24 @@
     try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {}
   }
 
+  // Units left per product (from /api/products). Unknown = no limit here; the
+  // server checks stock again at checkout.
+  const stockLeft = {};
+  function rememberStock(p) {
+    if (p && p.slug && Number.isInteger(p.stock)) stockLeft[p.slug] = p.stock;
+  }
+  function stockMsg(n) {
+    return n === 1 ? 'Solo queda 1 unidad' : `Solo quedan ${n} unidades`;
+  }
+
   function addToCart(product) {
     const cart = getCart();
     const idx = cart.findIndex(i => i.slug === product.slug);
+    const left = stockLeft[product.slug];
+    if (left !== undefined && (idx >= 0 ? cart[idx].quantity : 0) >= left) {
+      showToast(left > 0 ? `${stockMsg(left)} y ya están en tu carrito` : 'Producto agotado');
+      return;
+    }
     if (idx >= 0) {
       cart[idx].quantity += 1;
     } else {
@@ -297,6 +312,7 @@
       const forSlug = info.slug;
       fetchJSON(`/api/products?slug=${encodeURIComponent(forSlug)}`).then(d => {
         if (!d || id !== reqId || info.slug !== forSlug) return; // stale or failed: keep defaults
+        rememberStock(d);
         if (d.price) { info.price = d.price; showPrice(d.price); }
         setStatus(d.status || 'available');
       });
@@ -342,7 +358,7 @@
     // Fetch all products status from DB
     let dbProducts = {};
     const data = await fetchJSON('/api/products');
-    if (data) (data.products || []).forEach(p => { dbProducts[p.slug] = p; });
+    if (data) (data.products || []).forEach(p => { dbProducts[p.slug] = p; rememberStock(p); });
 
     document.querySelectorAll('.card-prod').forEach(card => {
       const link = card.querySelector('.card-prod-title a');
@@ -422,6 +438,16 @@
       }
       render();
     }).catch(() => {});
+    // Limit quantities to the units left.
+    Promise.all(getCart().filter(i => !isDigital(i.slug)).map(i =>
+      fetchJSON(`/api/products?slug=${encodeURIComponent(i.slug)}`).then(d => {
+        if (!d) return;
+        rememberStock(d.status === 'available' ? d : { slug: d.slug, stock: 0 });
+        const item = getCart().find(x => x.slug === d.slug);
+        const left = stockLeft[d.slug];
+        if (item && left > 0 && item.quantity > left) updateQuantity(d.slug, left);
+      })
+    )).then(() => render());
     // Shipping depends on the region: recalculate when it changes.
     const regSel = document.getElementById('customer_region');
     if (regSel) regSel.addEventListener('change', () => render());
@@ -448,6 +474,8 @@
               <button type="button" class="qty-btn" data-action="plus">+</button>
               <button type="button" class="qty-btn remove" data-action="remove">✕ Quitar</button>
             </div>
+            ${stockLeft[item.slug] !== undefined && item.quantity >= stockLeft[item.slug]
+              ? `<small style="display:block;margin-top:6px;color:#b91c1c;font-weight:600">${stockLeft[item.slug] > 0 ? stockMsg(stockLeft[item.slug]) : 'Agotado: quítalo para poder pagar'}</small>` : ''}
           </div>
         </div>
       `).join('');
@@ -498,7 +526,7 @@
           const item = cart2.find(i => i.slug === slug);
           if (!item) return;
           if (action === 'minus' && item.quantity > 1) updateQuantity(slug, item.quantity - 1);
-          else if (action === 'plus') updateQuantity(slug, item.quantity + 1);
+          else if (action === 'plus' && !(item.quantity >= stockLeft[slug])) updateQuantity(slug, item.quantity + 1);
           else if (action === 'remove') removeFromCart(slug);
           render();
         };

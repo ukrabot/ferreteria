@@ -926,6 +926,51 @@ async function ensureMpColumns(env) {
   mpColsDone = true;
 }
 
+// Stock of physical products. products.stock is NULL when it isn't controlled
+// (digital products). orders.stock_applied marks orders already discounted.
+const DEFAULT_STOCK = 5; // stock of a physical product added to the catalog
+
+async function ensureStockColumns(env) {
+  try { await env.DB.prepare('ALTER TABLE products ADD COLUMN stock INTEGER').run(); } catch {}
+  try { await env.DB.prepare('ALTER TABLE orders ADD COLUMN stock_applied INTEGER DEFAULT 0').run(); } catch {}
+}
+
+// Takes a paid order's units out of stock, once. Runs as a transaction, so
+// repeated webhooks never discount twice. At 0 the product becomes "agotado".
+async function applyOrderStock(env, column, value) {
+  if (!['order_number', 'flow_token'].includes(column)) return;
+  try {
+    await ensureStockColumns(env);
+    const row = await env.DB.prepare(
+      `SELECT order_number, products FROM orders WHERE ${column} = ? AND status = 'paid' AND COALESCE(stock_applied, 0) = 0`
+    ).bind(value).first();
+    if (!row) return;
+    const pending = `EXISTS (SELECT 1 FROM orders WHERE order_number = ? AND status = 'paid' AND COALESCE(stock_applied, 0) = 0)`;
+    const stmts = [];
+    for (const [slug, qty] of stockUnits(JSON.parse(row.products))) {
+      stmts.push(env.DB.prepare(
+        `UPDATE products SET status = CASE WHEN stock <= ? AND status = 'available' THEN 'agotado' ELSE status END,
+           stock = MAX(0, stock - ?), updated_at = strftime('%Y-%m-%dT%H:%M:%SZ','now')
+         WHERE slug = ? AND stock IS NOT NULL AND ${pending}`
+      ).bind(qty, qty, slug, row.order_number));
+    }
+    stmts.push(env.DB.prepare(`UPDATE orders SET stock_applied = 1 WHERE order_number = ? AND status = 'paid'`).bind(row.order_number));
+    await env.DB.batch(stmts);
+  } catch (e) {
+    console.error('Stock error:', e);
+  }
+}
+
+// Units per physical product in a cart or order (the same product can appear twice).
+function stockUnits(items) {
+  const units = new Map();
+  for (const i of items) {
+    if (i.slug === 'envio' || isDigital(i.slug) || isRecharge(i.slug)) continue;
+    units.set(i.slug, (units.get(i.slug) || 0) + (Number(i.quantity) || 0));
+  }
+  return units;
+}
+
 function toBytes(v) {
   if (v instanceof ArrayBuffer) return new Uint8Array(v);
   if (ArrayBuffer.isView(v)) return new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
@@ -1099,6 +1144,7 @@ async function mpSyncOrder(env, orderNumber, paymentId) {
        paid_at = CASE WHEN ? = 'paid' THEN COALESCE(paid_at, ?) ELSE paid_at END
      WHERE order_number = ?`
   ).bind(status, String(payment.id), method, status, new Date().toISOString(), orderNumber).run();
+  if (status === 'paid') await applyOrderStock(env, 'order_number', orderNumber);
   return status;
 }
 
@@ -1437,17 +1483,17 @@ async function handleGetProducts(request, env, url) {
 
   if (slug) {
     // Single product
-    const row = await env.DB.prepare(
-      `SELECT slug, name, price, image, category, status FROM products WHERE slug = ?`
-    ).bind(slug).first();
+    const one = cols => env.DB.prepare(`SELECT ${cols} FROM products WHERE slug = ?`).bind(slug).first();
+    const row = await one('slug, name, price, image, category, status, stock')
+      .catch(() => one('slug, name, price, image, category, status')); // stock column not created yet
     if (!row) return err('Producto no encontrado', 404);
     return json(row);
   }
 
   // All products
-  const rows = await env.DB.prepare(
-    `SELECT slug, name, price, image, category, status FROM products ORDER BY name`
-  ).all();
+  const all = cols => env.DB.prepare(`SELECT ${cols} FROM products ORDER BY name`).all();
+  const rows = await all('slug, name, price, image, category, status, stock')
+    .catch(() => all('slug, name, price, image, category, status'));
   return json({ products: rows.results });
 }
 
@@ -1474,23 +1520,29 @@ async function handleCheckout(request, env) {
   // Validate items
   for (const item of items) {
     if (item.slug === 'envio') return err('Producto inválido en el carrito');
-    if (!item.name || !item.price || !item.quantity || item.quantity < 1) {
+    if (!item.name || !item.price || !Number.isInteger(item.quantity) || item.quantity < 1) {
       return err('Producto inválido en el carrito');
     }
   }
 
   // Validate product availability and get real prices from DB
   const validatedItems = [];
+  const units = stockUnits(items);
   let total = 0;
   for (const item of items) {
     if (DIGITAL_PRODUCTS[item.slug]?.noVenta) return err('Este producto ya no está a la venta');
     const dbProduct = await env.DB.prepare(
-      `SELECT slug, name, price, status FROM products WHERE slug = ?`
+      `SELECT slug, name, price, status, stock FROM products WHERE slug = ?`
     ).bind(item.slug).first();
 
     if (dbProduct) {
       if (dbProduct.status !== 'available') {
         return err(`El producto "${dbProduct.name}" no está disponible actualmente`);
+      }
+      if (dbProduct.stock !== null && units.get(item.slug) > dbProduct.stock) {
+        return err(dbProduct.stock > 0
+          ? `Solo ${dbProduct.stock === 1 ? 'queda 1 unidad' : `quedan ${dbProduct.stock} unidades`} de "${dbProduct.name}". Baja la cantidad en tu carrito.`
+          : `El producto "${dbProduct.name}" está agotado`);
       }
       // Use DB price (authoritative)
       validatedItems.push({ ...item, price: dbProduct.price, name: dbProduct.name });
@@ -1650,6 +1702,7 @@ async function handleFlowConfirm(request, env) {
       status === 'paid' ? new Date().toISOString() : null,
       token
     ).run();
+    if (status === 'paid') await applyOrderStock(env, 'flow_token', token);
 
     return new Response('OK', { status: 200 });
   } catch (e) {
@@ -1692,6 +1745,7 @@ async function handleFlowReturn(request, env, url) {
       status === 'paid' ? new Date().toISOString() : null,
       token
     ).run();
+    if (status === 'paid') await applyOrderStock(env, 'flow_token', token);
 
     // Find order number (and the private download token for digital products)
     let row;
@@ -1829,6 +1883,7 @@ async function refreshOrderStatus(env, row) {
           `UPDATE orders SET status = ?, flow_order = ?, payment_method = ?, paid_at = ? WHERE order_number = ?`
         ).bind(status, String(payment.flowOrder || ''), payment.paymentData?.media || '',
           status === 'paid' ? new Date().toISOString() : null, row.order_number).run();
+        if (status === 'paid') await applyOrderStock(env, 'order_number', row.order_number);
       }
     } catch (e) {
       console.error('Flow status check error:', e);
@@ -2837,10 +2892,10 @@ async function handleAdminProducts(request, env) {
   if (!checkAdmin(request, env)) return err('No autorizado', 401);
 
   const rows = await env.DB.prepare(
-    `SELECT id, slug, name, price, image, category, status, sku, updated_at FROM products ORDER BY name`
+    `SELECT id, slug, name, price, image, category, status, sku, stock, updated_at FROM products ORDER BY name`
   ).all();
 
-  return json({ products: rows.results });
+  return json({ products: rows.results.map(p => ({ ...p, digital: isDigital(p.slug) })) });
 }
 
 // ── Route: PUT /api/admin/products/:slug ─────────────────────────────
@@ -2857,10 +2912,26 @@ async function handleAdminUpdateProduct(request, env, slug) {
 
   // Check product exists
   const existing = await env.DB.prepare(
-    `SELECT id FROM products WHERE slug = ?`
+    `SELECT id, status, stock FROM products WHERE slug = ?`
   ).bind(slug).first();
 
   if (!existing) return err('Producto no encontrado', 404);
+
+  if (data.stock !== undefined) {
+    if (isDigital(slug)) return err('Los productos digitales no llevan stock');
+    const stock = parseStock(data.stock);
+    if (stock === null) return err('Stock inválido. Usa un número entero desde 0');
+    data.stock = stock;
+    // Stock and status go together: 0 is "agotado", and restocking puts it back on sale.
+    if (data.status === undefined) {
+      if (stock === 0 && existing.status === 'available') data.status = 'agotado';
+      if (stock > 0 && existing.status === 'agotado') data.status = 'available';
+    }
+  }
+  const stockAfter = data.stock !== undefined ? data.stock : existing.stock;
+  if (data.status === 'available' && stockAfter === 0) {
+    return err('Este producto tiene stock 0. Sube el stock y quedará disponible');
+  }
 
   // Build update query dynamically
   const updates = [];
@@ -2879,6 +2950,11 @@ async function handleAdminUpdateProduct(request, env, slug) {
     }
     updates.push('status = ?');
     values.push(data.status);
+  }
+
+  if (data.stock !== undefined) {
+    updates.push('stock = ?');
+    values.push(data.stock);
   }
 
   if (data.name !== undefined) {
@@ -2902,11 +2978,16 @@ async function handleAdminUpdateProduct(request, env, slug) {
 
   // Return updated product
   const updated = await env.DB.prepare(
-    `SELECT id, slug, name, price, image, category, status, sku, updated_at FROM products WHERE slug = ?`
+    `SELECT id, slug, name, price, image, category, status, sku, stock, updated_at FROM products WHERE slug = ?`
   ).bind(slug).first();
 
   dbPriceCache = { map: null, at: 0 }; // static pages pick up the new price right away
-  return json(updated);
+  return json({ ...updated, digital: isDigital(slug) });
+}
+
+// Whole number from 0 to 99999, or null if it isn't valid.
+function parseStock(v) {
+  return /^\d{1,5}$/.test(String(v).trim()) ? Number(v) : null;
 }
 
 // ── Route: DELETE /api/admin/orders/:id ─────────────────────────────
@@ -2954,21 +3035,26 @@ async function handleAdminCreateProduct(request, env) {
   const parsedPrice = parseInt(price);
   if (isNaN(parsedPrice) || parsedPrice < 0) return err('Precio inválido');
 
+  const stock = isDigital(slug.trim()) ? null : parseStock(data.stock ?? DEFAULT_STOCK);
+  if (stock === null && !isDigital(slug.trim())) return err('Stock inválido. Usa un número entero desde 0');
+  const newStatus = stock === 0 && (status || 'available') === 'available' ? 'agotado' : status || 'available';
+
   await env.DB.prepare(
-    `INSERT INTO products (slug, name, price, image, category, status, sku)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO products (slug, name, price, image, category, status, sku, stock)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
   ).bind(
     slug.trim(),
     name.trim(),
     parsedPrice,
     (image || '').trim(),
     (category || '').trim(),
-    status || 'available',
-    String(sku || '').trim()
+    newStatus,
+    String(sku || '').trim(),
+    stock
   ).run();
 
   const created = await env.DB.prepare(
-    `SELECT id, slug, name, price, image, category, status, sku, updated_at FROM products WHERE slug = ?`
+    `SELECT id, slug, name, price, image, category, status, sku, stock, updated_at FROM products WHERE slug = ?`
   ).bind(slug.trim()).first();
 
   return json(created, 201);
@@ -8408,6 +8494,7 @@ async function ensureSchema(env) {
   try { await env.DB.prepare('ALTER TABLE products ADD COLUMN sku TEXT').run(); } catch {}
   await ensureDownloadColumns(env);
   await ensureMpColumns(env);
+  await ensureStockColumns(env);
 
   // Everything else is idempotent and goes in ONE round trip.
   const stmts = [
@@ -8421,8 +8508,8 @@ async function ensureSchema(env) {
          VALUES (?, ?, COALESCE((SELECT CAST(value AS INTEGER) FROM settings WHERE key = 'digital_price'), ?), ?, ?, ?, ?)`
       ).bind(p.slug, p.name, p.price, p.image, p.category, p.status, p.sku)
       : env.DB.prepare(
-        'INSERT OR IGNORE INTO products (slug, name, price, image, category, status, sku) VALUES (?, ?, ?, ?, ?, ?, ?)'
-      ).bind(p.slug, p.name, p.price, p.image, p.category, p.status, p.sku));
+        'INSERT OR IGNORE INTO products (slug, name, price, image, category, status, sku, stock) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+      ).bind(p.slug, p.name, p.price, p.image, p.category, p.status, p.sku, isDigital(p.slug) ? null : DEFAULT_STOCK));
     stmts.push(env.DB.prepare(
       `UPDATE products SET sku = ? WHERE slug = ? AND (sku IS NULL OR sku = '')`
     ).bind(p.sku, p.slug));
@@ -8439,6 +8526,15 @@ async function ensureSchema(env) {
     ).bind(p.price, p.name, slug));
   }
   stmts.push(env.DB.prepare(`INSERT OR IGNORE INTO settings (key, value) VALUES ('mig_asesor_mensual_v1', '1')`));
+  // Una sola vez: stock 5 a todos los productos físicos. Las órdenes ya pagadas no descuentan.
+  const digitalSlugs = JSON.stringify(Object.keys(DIGITAL_PRODUCTS));
+  stmts.push(env.DB.prepare(
+    `UPDATE products SET stock = ? WHERE stock IS NULL AND slug NOT IN (SELECT value FROM json_each(?))
+     AND NOT EXISTS (SELECT 1 FROM settings WHERE key = 'mig_stock_v1')`
+  ).bind(DEFAULT_STOCK, digitalSlugs));
+  stmts.push(env.DB.prepare(
+    `UPDATE orders SET stock_applied = 1 WHERE status = 'paid' AND NOT EXISTS (SELECT 1 FROM settings WHERE key = 'mig_stock_v1')`));
+  stmts.push(env.DB.prepare(`INSERT OR IGNORE INTO settings (key, value) VALUES ('mig_stock_v1', '1')`));
   await env.DB.batch(stmts);
 }
 
