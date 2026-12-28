@@ -8027,6 +8027,15 @@ const SEED_PRODUCTS = [
     status: 'available',
     sku: '9081380',
   },
+  {
+    slug: 'equipo-purificador-agua-osmosis-inversa-humboldt-110236075',
+    name: 'Equipo Purificador de Agua por Ósmosis Inversa Humboldt blanco',
+    price: 153990,
+    image: '/producto/equipo-purificador-agua-osmosis-inversa-humboldt-110236075.webp',
+    category: 'Gasfitería',
+    status: 'available',
+    sku: '110236075',
+  },
 ];
 
 // ── Shipping settings ────────────────────────────────────────────────
