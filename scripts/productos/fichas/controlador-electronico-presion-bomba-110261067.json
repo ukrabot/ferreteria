@@ -1,0 +1,81 @@
+{
+  "slug": "controlador-electronico-presion-bomba-110261067",
+  "nombre": "Controlador electrónico de presión para bomba de agua con protección en seco BESTFLOW",
+  "titulo_h1": "Controlador Electrónico de Presión para Bomba de Agua con Protección en Seco",
+  "titulo_corto": "Controlador de Presión para Bomba de Agua",
+  "marca": "BESTFLOW",
+  "sku": "110261067",
+  "precio_referencia": 23550,
+  "margen": 40,
+  "categoria": "bombas",
+  "subcategoria": "Controladores de presión para bombas",
+  "color": "Azul",
+  "disponible": true,
+
+  "seo_titulo": "Controlador de Presión para Bomba de Agua BESTFLOW",
+  "meta_descripcion": "Compra el controlador de presión BESTFLOW para bomba de agua a {precio}. Enciende y apaga la bomba según el consumo y evita que trabaje en seco. Envío a todo Chile.",
+  "og_descripcion": "Controla tu bomba de agua: mantiene la presión constante y evita que trabaje en seco. Envíos a todo Chile.",
+  "descripcion": "Controlador electrónico de presión para bombas de agua monofásicas. Enciende y apaga la bomba según la apertura y cierre de llaves u otros consumos, manteniendo la presión constante. Impide que la bomba funcione en seco: si hay falta de agua o un atasco, el sistema la detiene. Según la etiqueta del equipo: 220–240 V ~ 50 Hz, máximo 10 bar, máximo 10 A y máximo 1,1 kW.",
+  "lede": "¿Tu bomba de agua trabaja sin agua o se enciende y apaga a cada rato? Este **controlador electrónico BESTFLOW** la automatiza según el consumo y **evita que funcione en seco**, ideal para casas con estanque y riego de jardines.",
+
+  "fotos": [
+    {"url": "https://media.falabella.com/sodimacCL/374733_01/w=1500,h=1500,fit=cover", "alt": "Controlador electrónico de presión BESTFLOW azul, con conexiones roscadas de entrada y salida", "miniatura": "Ver controlador completo"},
+    {"url": "https://media.falabella.com/sodimacCL/374733_14/w=1500,h=1500,fit=cover", "alt": "Vista frontal del controlador BESTFLOW con indicadores y botón de reinicio", "miniatura": "Ver panel frontal"},
+    {"url": "https://media.falabella.com/sodimacCL/374733_22/w=1500,h=1500,fit=cover", "alt": "Etiqueta del controlador con voltaje, corriente y potencia máxima", "miniatura": "Ver etiqueta del equipo"}
+  ],
+
+  "especificaciones": [
+    ["Marca", "BESTFLOW"],
+    ["Tipo", "Controlador electrónico de presión automático"],
+    ["Uso", "Bomba de agua monofásica"],
+    ["Voltaje", "220–240 V ~ 50 Hz (según etiqueta)"],
+    ["Corriente máxima", "10 A (según etiqueta)"],
+    ["Potencia máxima", "1,1 kW (según etiqueta)"],
+    ["Presión máxima", "10 bar (1 MPa) (según etiqueta)"],
+    ["Función", "Protección en seco y presión constante"]
+  ],
+  "confianza": [
+    {"titulo": "⚡ Automático", "detalle": "Enciende y apaga la bomba según el consumo"},
+    {"titulo": "🛡️ Protege la bomba", "detalle": "Evita que funcione en seco"},
+    {"titulo": "🚚 Envío a todo Chile", "detalle": "Despacho a domicilio o retiro"},
+    {"titulo": "🛡️ Garantía de la tienda", "detalle": "Cobertura por 6 meses"}
+  ],
+
+  "secciones": [
+    {
+      "id": "para-que-sirve",
+      "titulo": "¿Para qué sirve el controlador de presión?",
+      "indice": "¿Para qué sirve?",
+      "bloques": [
+        {"p": "Se instala en la bomba de agua y la controla según el uso de las llaves. Así el agua sale con presión constante y la bomba no se mantiene encendida sin consumo."},
+        {"lista": ["Casas con estanque o bomba de agua", "Riego de jardines", "Equipos que necesitan presión constante"]}
+      ]
+    },
+    {
+      "id": "seguridad",
+      "titulo": "Uso seguro y cuándo llamar a un profesional",
+      "indice": "Uso seguro",
+      "bloques": [
+        {"p": "Es un equipo eléctrico que se conecta a la red de 220 V. La instalación eléctrica y la conexión a la bomba las debe hacer un electricista autorizado, que deje la certificación de la SEC cuando corresponda."},
+        {"advertencia": "Desconecta la energía antes de manipular el controlador o la bomba. No lo conectes a un voltaje distinto al de la etiqueta."},
+        {"lista": ["Revisa que la bomba sea monofásica y que su potencia no supere 1,1 kW.", "Mantén el controlador protegido del agua y de la humedad.", "Si el controlador marca falla, revisa primero que haya agua en la bomba y que no haya atascos."]}
+      ]
+    }
+  ],
+
+  "faq": [
+    {"pregunta": "¿Sirve para una bomba trifásica?", "respuesta": "No. Según la descripción del fabricante, es para bombas monofásicas."},
+    {"pregunta": "¿Qué pasa si se queda sin agua?", "respuesta": "El sistema detecta la falta de agua o un atasco y detiene la bomba para que no trabaje en seco. Luego se reinicia con el botón de reinicio del panel."},
+    {"pregunta": "¿Hacen envíos a regiones?", "respuesta": "Sí, despachamos a todo Chile. Puedes comprar en línea o escribirnos por WhatsApp."}
+  ],
+  "aviso_final": "Los precios incluyen IVA. Verifica en la etiqueta del equipo que el voltaje y la potencia coincidan con tu bomba antes de comprar.",
+
+  "lateral": {"etiqueta": "Controlador BESTFLOW", "titulo": "Protección en seco para tu bomba", "texto": "Mantiene la presión constante y detiene la bomba si falta agua. Monofásico, 220 V. Garantía de la tienda de 6 meses."},
+  "relacionados": ["bomba-de-agua-sumergible", "flexible-agua-1-2-hi-hi-50-cm-humboldt"],
+  "tarjeta": {
+    "titulo": "Controlador de Presión para Bomba de Agua BESTFLOW",
+    "extracto": "Enciende y apaga tu bomba según el consumo y evita que funcione en seco. Monofásico, 220 V. Envío a todo Chile.",
+    "alt": "Controlador electrónico de presión BESTFLOW azul para bomba de agua",
+    "etiqueta": "Bombas"
+  }
+}
