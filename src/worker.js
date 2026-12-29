@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-cercos-madera-reja-postes-hormigon-excel': {
+    name: 'Pack Cercos de Madera y Reja',
+    filename: 'Pack-Cercos-Madera-Reja-Ferreteria-Ukra.zip',
+  },
   'pack-liquido-frenos-dot-diagnostico-vencimiento-excel': {
     name: 'Pack Líquido de Frenos',
     filename: 'Pack-Liquido-de-Frenos-Ferreteria-Ukra.zip',
@@ -4872,6 +4876,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-cercos-madera-reja-postes-hormigon-excel',
+    name: 'Pack Cercos de Madera y Reja: Planilla Excel de Postes, Profundidad de Hoyos, Hormigón, Tablas, Malla, Costo por Metro, Aporte del Vecino y Comparador de Instaladores + Guía + Ficha de Medidas',
+    price: 7990,
+    image: '/producto/pack-cercos-madera-reja-postes-hormigon-excel.webp',
+    category: 'Construcción',
+    status: 'available',
+    sku: 'PACK-CERCOS-MADERA-REJA',
   },
   {
     slug: 'pack-liquido-frenos-dot-diagnostico-vencimiento-excel',
