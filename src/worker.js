@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-soldar-acero-inoxidable-electrodo-amperaje-excel': {
+    name: 'Pack Soldar Inoxidable',
+    filename: 'Pack-Soldar-Inoxidable-Ferreteria-Ukra.zip',
+  },
   'pack-rotomartillo-sds-plus-max-broca-arriendo-excel': {
     name: 'Pack Rotomartillo SDS',
     filename: 'Pack-Rotomartillo-SDS-Ferreteria-Ukra.zip',
@@ -4892,6 +4896,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-soldar-acero-inoxidable-electrodo-amperaje-excel',
+    name: 'Pack Soldar Acero Inoxidable: Planilla Excel de Electrodo 308L, 309L o 316L, Amperaje, Consumo, Control de Calor, Punteo, Limpieza, Defectos, Costos y Comparador de Cotizaciones + Guía + Ficha de Registro',
+    price: 7990,
+    image: '/producto/pack-soldar-acero-inoxidable-electrodo-amperaje-excel.webp',
+    category: 'Herramientas',
+    status: 'available',
+    sku: 'PACK-SOLDAR-INOXIDABLE',
   },
   {
     slug: 'pack-rotomartillo-sds-plus-max-broca-arriendo-excel',
