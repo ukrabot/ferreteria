@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-ablandador-filtros-agua-dureza-sarro-excel': {
+    name: 'Pack Agua sin Sarro',
+    filename: 'Pack-Agua-sin-Sarro-Ferreteria-Ukra.zip',
+  },
   'pack-gas-refrigerante-split-fugas-recarga-excel': {
     name: 'Pack Gas Refrigerante y Fugas',
     filename: 'Pack-Gas-Refrigerante-Ferreteria-Ukra.zip',
@@ -4880,6 +4884,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-ablandador-filtros-agua-dureza-sarro-excel',
+    name: 'Pack Agua sin Sarro: Planilla Excel de Ablandador y Filtros, Dureza por Zona, Litros de Resina, Sal al Mes, Sodio, Ósmosis o Bidón, Comparador de 3 Ofertas y Mantención + Guía + Ficha de Medición',
+    price: 7990,
+    image: '/producto/pack-ablandador-filtros-agua-dureza-sarro-excel.webp',
+    category: 'Gasfitería',
+    status: 'available',
+    sku: 'PACK-ABLANDADOR-FILTROS',
   },
   {
     slug: 'pack-gas-refrigerante-split-fugas-recarga-excel',
