@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-gas-refrigerante-split-fugas-recarga-excel': {
+    name: 'Pack Gas Refrigerante y Fugas',
+    filename: 'Pack-Gas-Refrigerante-Ferreteria-Ukra.zip',
+  },
   'pack-cercos-madera-reja-postes-hormigon-excel': {
     name: 'Pack Cercos de Madera y Reja',
     filename: 'Pack-Cercos-Madera-Reja-Ferreteria-Ukra.zip',
@@ -4876,6 +4880,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-gas-refrigerante-split-fugas-recarga-excel',
+    name: 'Pack Gas Refrigerante y Fugas: Planilla Excel de Diagnóstico de Aire Acondicionado, Gramos Correctos de R32 y R410A, Seguridad, Rellenar o Reparar, Comparador de Técnicos e Historial + Guía + Ficha de Visita',
+    price: 7990,
+    image: '/producto/pack-gas-refrigerante-split-fugas-recarga-excel.webp',
+    category: 'Material Eléctrico',
+    status: 'available',
+    sku: 'PACK-GAS-REFRIGERANTE',
   },
   {
     slug: 'pack-cercos-madera-reja-postes-hormigon-excel',
