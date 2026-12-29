@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-rotomartillo-sds-plus-max-broca-arriendo-excel': {
+    name: 'Pack Rotomartillo SDS',
+    filename: 'Pack-Rotomartillo-SDS-Ferreteria-Ukra.zip',
+  },
   'pack-motor-porton-corredera-peso-cremallera-excel': {
     name: 'Pack Motor Portón Corredera',
     filename: 'Pack-Motor-Porton-Corredera-Ferreteria-Ukra.zip',
@@ -4888,6 +4892,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-rotomartillo-sds-plus-max-broca-arriendo-excel',
+    name: 'Pack Rotomartillo SDS Plus o Max: Planilla Excel de Broca según Anclaje, Selector de Equipo, Comparador de Joules, Tiempo, Comprar o Arrendar, Vibración, Escombro y Cotizaciones + Guía + Ficha de Perforación',
+    price: 7990,
+    image: '/producto/pack-rotomartillo-sds-plus-max-broca-arriendo-excel.webp',
+    category: 'Herramientas',
+    status: 'available',
+    sku: 'PACK-ROTOMARTILLO-SDS',
   },
   {
     slug: 'pack-motor-porton-corredera-peso-cremallera-excel',
