@@ -757,6 +757,10 @@ const DIGITAL_PRODUCTS = {
     filename: 'Pack-Codigo-Colores-Cables-3D-Ferreteria-Ukra.zip',
     fixedPrice: true, // precio propio: no lo cambia el precio general de productos digitales
   },
+  'pack-motor-porton-corredera-peso-cremallera-excel': {
+    name: 'Pack Motor Portón Corredera',
+    filename: 'Pack-Motor-Porton-Corredera-Ferreteria-Ukra.zip',
+  },
   'pack-ablandador-filtros-agua-dureza-sarro-excel': {
     name: 'Pack Agua sin Sarro',
     filename: 'Pack-Agua-sin-Sarro-Ferreteria-Ukra.zip',
@@ -4884,6 +4888,15 @@ const SEED_PRODUCTS = [
     category: 'Construcción',
     status: 'available',
     sku: 'PACK-TERMITAS',
+  },
+  {
+    slug: 'pack-motor-porton-corredera-peso-cremallera-excel',
+    name: 'Pack Motor Portón Corredera: Planilla Excel de Peso, Fuerza y Motor, Metros de Cremallera, Base y Cables, Pruebas de Seguridad, Fallas, Costos, Comparador de Cotizaciones y Mantención + Guía + Ficha de Medidas',
+    price: 7990,
+    image: '/producto/pack-motor-porton-corredera-peso-cremallera-excel.webp',
+    category: 'Construcción',
+    status: 'available',
+    sku: 'PACK-MOTOR-PORTON-CORREDERA',
   },
   {
     slug: 'pack-ablandador-filtros-agua-dureza-sarro-excel',
